@@ -2,7 +2,7 @@
  "meta": {
   "source": "中央選舉委員會開票網站",
   "from": "referendum22_2026.csv",
-  "generated": "2026-11-28 23:08:43"
+  "generated": "2026-11-29 00:02:26"
  },
  "case": {
   "no": 22,
@@ -45,11 +45,11 @@
   {
    "code": "10004",
    "name": "新竹縣",
-   "agree": 199791,
-   "disagree": 87382,
-   "valid": 287173,
-   "invalid": 11755,
-   "votes_cast": 298928,
+   "agree": 204145,
+   "disagree": 89910,
+   "valid": 294055,
+   "invalid": 11979,
+   "votes_cast": 306034,
    "electorate": 493509
   },
   {
@@ -85,11 +85,11 @@
   {
    "code": "10009",
    "name": "雲林縣",
-   "agree": 202345,
-   "disagree": 125264,
-   "valid": 327609,
-   "invalid": 29435,
-   "votes_cast": 357044,
+   "agree": 202954,
+   "disagree": 125596,
+   "valid": 328550,
+   "invalid": 29461,
+   "votes_cast": 358011,
    "electorate": 563263
   },
   {
