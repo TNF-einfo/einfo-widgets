@@ -478,7 +478,7 @@ python -I scripts/live_loop.py selftest [--keep 資料夾]               # 假�
 5. 要發佈的那份（`<state>/publish.csv`；`<state>/results.csv` 留中選會的原樣）：開完前的 ◎（`called`）要當選人列在 `declared.csv` 才發，不然照開票中發、寫警告；`final` 自動發；`force` 照人寫的發。
 6. 轉 JSON（整份檢查），跟上次發佈的資料比雜湊（不算 `seq` 與時間；算進 `map_template.html`、`build_map.py`、`data/tags.csv` 的內容，開完後改標籤或修模板下一輪就發），有變或該推心跳才 `build_map.py` 產生首頁版與 `live.json`（`--article` 加文章版），資料另存 `<state>/history/publish_<seq>.json`。
 7. 有 `--fast-dir` 就先把 `live.json` 換進快車道資料夾（沒發佈的輪也比一次，不一樣就補）。git：只 `add`、`commit` 那幾個檔（`git commit -- 路徑`，別人 stage 的不會帶進去），訊息 `chore(election-2026): update live results to HH:MM`（心跳加 `(heartbeat)`）；不在 `main` 不推；上一輪 rebase 做到一半被砍就先 `rebase --abort`，git 被砍留下放超過一分鐘的 `index.lock` 就先清掉（11-27）；每個 git 指令 30 秒逾時；push 被拒就 `pull --rebase -X theirs --autostash` 再推一次（遠端也改了這幾個檔時，這台新產生的那版勝出），還是失敗就留著下一輪再推。人工推正式檔之前要先停排程。
-8. 紀錄：`<state>/rounds.jsonl` 一輪一行（秒數、抓到幾縣、警告、有沒有發佈、git 結果）；`<state>/alerts.log` 只寫跟上一輪不同的警告；`<state>/status.html` 每 30 秒自己重新整理，手機經 Tailscale 開 `http://100.69.83.122:8792/election-2026/preview/realtime/state/2026-11-28/status.html`。
+8. 紀錄：`<state>/rounds.jsonl` 一輪一行（秒數、抓到幾縣、警告、有沒有發佈、git 結果）；`<state>/alerts.log` 只寫跟上一輪不同的警告；`<state>/status.html` 每 30 秒自己重新整理，手機經 Tailscale 開 `http://<這台電腦的 Tailscale 位址>:8792/election-2026/preview/realtime/state/2026-11-28/status.html`（實際的主機名與位址記在本機接手文件，不放公開版本庫）。
 
 人工介入的兩個檔（UTF-8 或 Excel 的 ANSI 都讀得了，代碼被吃掉的 0 會補回來），改了下一輪就生效：
 - `data/declared.csv`（`code,candidate`）：已宣布當選的人。當選消息只認中選會的 ◎ 與 @gassao1998 告知的，不看電視台。中選會還沒打 ◎ 時照規格標成當選（他要是唯一的最高票）；中選會開完前就打 ◎ 的，當選人要在這裡才發。一輪只讀一次，讀不了沿用上一輪讀到的（11-27）。
@@ -489,7 +489,7 @@ python -I scripts/live_loop.py selftest [--keep 資料夾]               # 假�
   - `force`：`candidate` 寫的人照當選發（還在開是 `called`、開完是 `final`），落後也發，由人決定；名字不在得票前兩名就不套用、寫警告。
 
 工作排程器：`scripts/live_loop_task.ps1` 登記每 30 秒叫一次 `live_loop.py --once`（兩個觸發各每分鐘、錯開 30 秒；11-27 從 2 分鐘縮）（`pythonw`、跑 12 小時、上一輪沒跑完就不另開、一輪超過 10 分鐘砍掉、只在登入時跑）。這支只在人跑的時候登記，程式不會自己登記。
-- 登記：`powershell -ExecutionPolicy Bypass -File scripts\live_loop_task.ps1 -Prefix <網址前綴> -Extra '--article'`（文章版一起推；彩排改成 `-Epoch rehearsal3 -Extra '--out-dir rehearsal --home-name index.html --date 2026-11-27 --test-banner --article'`）。`-Extra` 每次重新登記都要寫全，漏了 `--article` 文章版就停在上一版。開票夜有快車道，寫成 `-Extra '--article --fast-dir preview/realtime/fast --fast-url https://node.taile10df2.ts.net/live.json --poll-s 20'`（見〈快車道〉）。
+- 登記：`powershell -ExecutionPolicy Bypass -File scripts\live_loop_task.ps1 -Prefix <網址前綴> -Extra '--article'`（文章版一起推；彩排改成 `-Epoch rehearsal3 -Extra '--out-dir rehearsal --home-name index.html --date 2026-11-27 --test-banner --article'`）。`-Extra` 每次重新登記都要寫全，漏了 `--article` 文章版就停在上一版。開票夜有快車道，寫成 `-Extra '--article --fast-dir preview/realtime/fast --fast-url https://<主機名>.<tailnet>.ts.net/live.json --poll-s 20'`（見〈快車道〉）。
 - 暫停與恢復：`Disable-ScheduledTask -TaskName einfo-election-live-loop`、`Enable-ScheduledTask …`；刪掉：同一支加 `-Uninstall`。
 
 開票夜操作：
@@ -502,14 +502,14 @@ python -I scripts/live_loop.py selftest [--keep 資料夾]               # 假�
    16:00 投票結束、乾跑確認中選會頁面是 0 或真的開票數字之後才登記，不要提早：迴圈收進中選會開票前的測試數字，正式歸零時會被當成倒退、22 縣全擋。
    真的收到了：`Disable-ScheduledTask`、等迴圈程序結束（見第 7 點那行），刪掉 `preview/realtime/state/2026-11-28/` 整個資料夾，再重新登記（11-27 審查提出）。
 5. 看：`status.html`（各狀態縣數、最近發佈、git、等 declared.csv 的縣、最近警告），`alerts.log` 由 Claude 在 Discord 轉述。「開完前就打 ◎」「宣布的人不是最高票」的警告要人決定，寫 `declared.csv` 或 `overrides.csv`。
-6. 減量：排程改成帶 `-Extra '--article --fast-dir preview/realtime/fast --fast-url https://node.taile10df2.ts.net/live.json --poll-s 300 --heartbeat-min 10'` 重新登記（沒開快車道就拿掉那兩個參數）；之後打開的與收到新版的頁面都改成 5 分鐘抓一次。
+6. 減量：排程改成帶 `-Extra '--article --fast-dir preview/realtime/fast --fast-url https://<主機名>.<tailnet>.ts.net/live.json --poll-s 300 --heartbeat-min 10'` 重新登記（沒開快車道就拿掉那兩個參數）；之後打開的與收到新版的頁面都改成 5 分鐘抓一次。
    `-Extra` 每次都寫全：漏了快車道參數，那一輪發出 `fast_url` 空字串，讀者就關掉快車道。心跳縮成 10 分鐘：讀者 5 分半才抓一次時，15 分鐘心跳會讓頁面誤報「更新中斷」（11-27 第二輪審查）。
    要恢復就重新登記帶 `--poll-s 20`（拿掉 `--heartbeat-min`）：不帶 `--poll-s` 的版本（`poll_s: null`）只讓新打開的頁面回到 20 秒，已經收到 300 的頁面照樣 5 分鐘抓一次（11-27 彩排實測；預設 11-27 從 60 改成 20）。
 7. 停止開關：先 `Disable-ScheduledTask`，等正在跑的那輪結束（Disable 不會停掉它；不等的話下面這行被 `loop.lock` 擋下、只印「另一輪還在跑」就沒發；不要用 `Stop-ScheduledTask` 硬砍，砍在寫檔途中 `results.csv` 會截斷）：
    `while (Get-CimInstance Win32_Process -Filter "Name='pythonw.exe'" | Where-Object CommandLine -like '*live_loop.py*') { Start-Sleep 2 }`（一輪約 26 秒，最多等半分鐘；11-27 第二輪審查）。
    再跑一次 `python -I scripts/live_loop.py --prefix <網址前綴> --once --article --poll-s 0`，開著快車道再加 `--fast-dir preview/realtime/fast`（不帶 `--fast-url`，發出去的 `fast_url` 就是空字串）。
    少了 `--article` 文章版停在上一版，少了 `--fast-dir` 快車道上還是舊檔（11-27 審查提出）。開著的頁面收到後就不再抓，之後打開的頁面也不抓；排程沒停的話下一輪會發回 `poll_s: null`，新打開的頁面又會抓。全部開完、對過數字後也用這個收尾。
-8. 退回：資料錯了就改 `declared.csv` 或 `overrides.csv`，下一輪發新的一版。要整份退回某一輪：停排程並等程序結束（第 7 點那行），先用 `overrides.csv`（`reset`、`force`）或 `declared.csv` 把錯的源頭改掉；拿 `<state>/history/publish_<seq>.json` 跑 `python -I build_map.py --home --data <那份> --live-json live.json --epoch 2026-11-28 --poll-s 20`（`seq` 取現在，比線上大；開著快車道再加 `--fast-url https://node.taile10df2.ts.net/live.json`，並把 `live.json` 複製進 `preview/realtime/fast/`），另跑 `python -I build_map.py --data <那份>` 重產文章版，三個檔一起 commit、push，再 `Enable-ScheduledTask`。不改源頭的話，排程一恢復，下一輪又把錯的發出去（11-27 第二輪審查）。不要用 `git revert`：退回去的 `live.json` 序號比較小，開著的頁面不收。
+8. 退回：資料錯了就改 `declared.csv` 或 `overrides.csv`，下一輪發新的一版。要整份退回某一輪：停排程並等程序結束（第 7 點那行），先用 `overrides.csv`（`reset`、`force`）或 `declared.csv` 把錯的源頭改掉；拿 `<state>/history/publish_<seq>.json` 跑 `python -I build_map.py --home --data <那份> --live-json live.json --epoch 2026-11-28 --poll-s 20`（`seq` 取現在，比線上大；開著快車道再加 `--fast-url https://<主機名>.<tailnet>.ts.net/live.json`，並把 `live.json` 複製進 `preview/realtime/fast/`），另跑 `python -I build_map.py --data <那份>` 重產文章版，三個檔一起 commit、push，再 `Enable-ScheduledTask`。不改源頭的話，排程一恢復，下一輪又把錯的發出去（11-27 第二輪審查）。不要用 `git revert`：退回去的 `live.json` 序號比較小，開著的頁面不收。
 9. 頁面程式本身出錯：停止開關，或推一版首頁版不帶輪詢（`--poll-s 0`），讀者重新整理就是靜態版。迴圈壞了就停排程，照「開票夜步驟」的人工流程，`build_map.py` 加 `--live-json` 一起出。
 10. 值班規則（11-27 第二輪審查）：開票中別用 Excel 開 `preview/realtime/state/` 裡的 CSV（會鎖住寫入、整輪不發），用記事本或 `Import-Csv`；`data/declared.csv`、`data/overrides.csv` 前一晚先建好只有表頭的檔（少了表頭整份不生效、也不報錯）；開票夜這個 repo 別留沒 commit 的改動（push 被拒時 `--autostash` 可能讓那個檔留在衝突狀態，是模板或 `tags.csv` 的話下一輪產生就壞）。
     照時間順序、參數寫全的值班指令清單在本機 `preview/review_2026-11-27/值班指令_2026-11-28.md`。
@@ -544,7 +544,7 @@ python -I scripts/live_loop.py selftest [--keep 資料夾]               # 假�
 
 開著的首頁版先跟這台電腦拿 `live.json`，省掉 push 與 Pages 部署（每次約 35 秒到 1 分鐘）；抓不到就照舊抓 Pages。Pages 那條完全照舊，快車道只加在前面，壞了讀者就回到原本的速度。
 
-- 對外：`python -I scripts/fast_server.py <資料夾> --port 18799` 只在 127.0.0.1 給那個資料夾的 `live.json`；`tailscale funnel --bg --https=443 --set-path=/live.json http://127.0.0.1:18799/live.json` 只把 `https://node.taile10df2.ts.net/live.json` 這一個路徑對外，其他路徑 tailscaled 直接回 404、進不到伺服器（11-27 經公開入口實測）。目標網址要寫到 `/live.json`：掛在路徑上時 tailscaled 會先去掉這段再轉。TLS 由 tailscaled 處理（以 SYSTEM 執行）。tailnet 的 Funnel 權限 11-27 已開。
+- 對外：`python -I scripts/fast_server.py <資料夾> --port 18799` 只在 127.0.0.1 給那個資料夾的 `live.json`；`tailscale funnel --bg --https=443 --set-path=/live.json http://127.0.0.1:18799/live.json` 只把 `https://<主機名>.<tailnet>.ts.net/live.json` 這一個路徑對外，其他路徑 tailscaled 直接回 404、進不到伺服器（11-27 經公開入口實測）。目標網址要寫到 `/live.json`：掛在路徑上時 tailscaled 會先去掉這段再轉。TLS 由 tailscaled 處理（以 SYSTEM 執行）。tailnet 的 Funnel 權限 11-27 已開。
 - 伺服器：只回 `GET`、`HEAD /live.json`，其他路徑 404、其他方法 501。檔案放記憶體，mtime 或大小變了才重讀（Windows 上檔案開著就換不了名），換檔瞬間讀不到就給上一版。讀者收 gzip 就給壓過的（20 KB 壓成 4 KB）；`If-Modified-Since` 跟上次給的 `Last-Modified` 一字不差才回 304；帶 body 的請求回完就關連線；連線 10 秒沒動靜就斷；`Server` 標頭不露 Python 版本；優先權「低於標準」。`python -I scripts/fast_server.py selftest` 測這些。
 - 迴圈：`--fast-dir` 在 push 之前把 `live.json` 換進去（先寫暫存檔再換名，被擋就 50 毫秒後重試，最多 1 秒），沒發佈的輪也比一次、不一樣就補；乾跑改放 `<state>/fast/`，不碰給讀者的那個資料夾。`--fast-url` 烤進首頁版與 `live.json`，不給就是空字串，讀者收到空字串就不再打快車道（開關）。
 - 頁面：有 `fast_url` 就先抓它（4 秒逾時）；抓不到、壞檔、別的 `epoch`、序號比手上的舊，都算失敗，這輪改抓 Pages。Pages 抓得到的那輪才記快車道失敗一次（讀者自己斷網不算），連三次就 5 分鐘只抓 Pages。每 3 輪兩邊同時抓，取比較新、而且收得下的那份；Pages 那份壞了不會蓋掉快車道的好資料。`window.__live.from` 是這份從哪來（`fast` 或 `pages`）。
@@ -560,8 +560,8 @@ python -I scripts/live_loop.py selftest [--keep 資料夾]               # 假�
 
 開票夜加開快車道（在「開票夜操作」第 4 點登記排程時一起做）：
 1. 開伺服器：另一個終端機（一般權限，不要用系統管理員）`python -I scripts/fast_server.py preview/realtime/fast --port 18799`；`tailscale funnel --bg --https=443 --set-path=/live.json http://127.0.0.1:18799/live.json`（設定會留著，重開機不用再下），`tailscale funnel status` 要看到 `|-- /live.json proxy http://127.0.0.1:18799/live.json`。
-2. 登記排程的 `-Extra` 加上 `--fast-dir preview/realtime/fast --fast-url https://node.taile10df2.ts.net/live.json`（跟 `--article` 寫在一起，每次重新登記都要寫全）。
-3. 確認：第一輪發佈後，手機用行動網路開 `https://node.taile10df2.ts.net/live.json`，`seq` 跟 `status.html` 的最近發佈一樣；電腦開 Pages 上的首頁版，Console 打 `__live.from` 是 `fast`。
+2. 登記排程的 `-Extra` 加上 `--fast-dir preview/realtime/fast --fast-url https://<主機名>.<tailnet>.ts.net/live.json`（跟 `--article` 寫在一起，每次重新登記都要寫全）。
+3. 確認：第一輪發佈後，手機用行動網路開 `https://<主機名>.<tailnet>.ts.net/live.json`，`seq` 跟 `status.html` 的最近發佈一樣；電腦開 Pages 上的首頁版，Console 打 `__live.from` 是 `fast`。
 4. 關快車道：重新登記排程，`-Extra` 拿掉 `--fast-url`（`--fast-dir` 留著），下一輪發出 `fast_url` 空字串，開著的頁面在一輪內停用；過兩三分鐘再 `tailscale funnel reset`、停伺服器。急的時候直接 `tailscale funnel reset` 也行：關掉後公開網址連不上、要等 4 秒逾時，讀者每輪多等這 4 秒，連三次後 5 分鐘只抓 Pages（11-27 關掉後實測是逾時）。這台的網路被塞住、指令下不進去時，到 Tailscale 後台 Access controls 把 `funnel` 那段 nodeAttrs 拿掉存檔，入口就不再轉過來。
 5. 電腦重開機後：伺服器要自己再開（排程不管它），Funnel 設定還在；沒開的這段讀者照樣有 Pages。
 6. 收尾：全部開完、照上面「開票夜操作」第 7 點發過 `--poll-s 0`（要帶 `--fast-dir`，快車道上的檔才會一起換）之後，等 2 到 3 分鐘、Pages 與快車道上的 `live.json` 都是 `poll_s: 0` 再 `tailscale funnel reset`（太早關，Pages 部署完之前來抓的讀者會拿到上一版、停不下來）（`tailscale funnel status` 回 `No serve config`），停伺服器；後台的 `funnel` nodeAttrs 之後不用就收回。
@@ -794,6 +794,7 @@ python -I scripts/live_loop.py selftest [--keep 資料夾]               # 假�
 - 延遲實測（18:30 到 18:45，30 次發佈，走公開路徑，平均）：發佈到快車道 3.0 秒、到 Pages 29.1 秒；發佈到讀者畫面，快車道 12.2 秒、只走 Pages 38.0 秒；中選會標示時間到讀者畫面，快車道 107 秒、只走 Pages 132 秒（中選會時間只到分鐘，是上限）。一輪抓 22 縣到發佈 25.7 秒。
 - 公投模板沒有開票中狀態：20:08 全國約開 84%、結果已確定時先發一版（同意已過門檻且多於不同意，剩下的票翻不過來），23:10 與 00:03 再更新。最終同意 7,434,677、不同意 4,557,768，投票率 62.79%，通過；22 縣市加總跟中選會全國頁每個數字一致。
 - 最終圖例：國民黨 11、民進黨 10、民眾黨 0、其他 1。
+- 資安收尾（11-29）：Funnel 已 reset（`No serve config`）、快車道伺服器已停、18799 埠已關、排程已移除。Tailscale 後台開 Funnel 的 `funnel` 設定還沒收回；Tailscale 仍是 1.104.5（1.104.6、1.104.7 修的不是 Funnel 相關問題，Funnel 關著時不急）。公開版本庫目前版本與歷史裡查不到權杖、私鑰這類字串；本檔原本寫的快車道主機名與 tailnet 內部位址改成佔位寫法，歷史紀錄裡仍查得到。憑證透明紀錄（crt.sh）查 tailnet 網域 11-27、11-29 都是 0 筆，可能只是沒收錄。下次對外服務（迴圈、快車道）改在虛擬機裡跑，和開發用電腦上的帳號、金鑰隔開。
 
 ## 待確認問題
 
