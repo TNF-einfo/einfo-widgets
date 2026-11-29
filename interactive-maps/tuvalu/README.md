@@ -15,24 +15,8 @@ and the yellow text "環境資訊中心" above the title was replaced with e-inf
 - `build_land.py`: fetches the islands and reef of Funafuti atoll and writes them to `boundaries/land.geojson` and `boundaries/reef.geojson` (for the illustrated base map).
 - `photos/`: 12 photos, scaled to 800px wide, without EXIF.
 - `basemap/`: the static Sentinel-2 base map (see "Base map").
-- `build_video_basemap.py`: the video-only base map (the whole atoll), written to `basemap/video/`, not in the repo (see "Short video").
+- `build_video_basemap.py`: the video-only base map (the whole atoll), written to `basemap/video/`, not in the repo.
 - `tuvalu-map.html` (the generated map), `article-preview.html` (a comparison of the desktop, tablet and phone widths).
-
-## Description text
-From 2026-09-30 the captions follow the hand-edited text in the "行銷討論" (marketing discussion) tab of the Google document with the location table, used word for word; where the table splits one into two paragraphs, they are merged into one paragraph on the card.
-The version before that came from the six reports of the 〈吐瓦魯：海浪帶不走的家〉 feature (<https://www.e-info.org.tw/feature/36>) and wrote only what the reports had written;
-the end-of-line comment on each point in `spots.py` is the node number of the source at that time. The main island Fongafale is rendered "豐阿法萊" following the reports.
-The same day, the category of ⑦ TTCAP was changed from climate adaptation to Taiwan aid (the original words were "TCAP 改成台灣援助", understood as the TTCAP for Taiwan's assistance; the captions for TCap 1 and 2 say they are supported by the UN).
-
-## Coordinate recheck (2026-09-30)
-- The 12 coordinates match, digit for digit, the Google Map links in the location table (the "行銷討論" tab exported on 09-29). After the short links are expanded, ⑦⑧⑨⑫ are hand-placed points,
-  and the rest are Google places; the link for ④ TCap 1 carries two sets of coordinates, the first being the country "Tuvalu" itself (-7.11, 177.65), and the map uses the second, TCap 1 itself.
-- Confirmed against independent checks (OpenStreetMap plus satellite imagery): ① is on the runway, ② is 21 metres from OSM's Tuvalu Friendship Garden, ③ is 7 metres from Government of Tuvalu,
-  ④⑤ are on the new land in the 2026 Sentinel-2 base map (on the 2024 Esri imagery ⑤ is still water; the new land was completed in 2025), ⑨ is within the landfill area marked in OSM,
-  ⑩ is on a very narrow strip of land, ⑪ is in the shallows at the north end, ⑫ is 55 metres from Funafala village.
-- Could not be confirmed independently, taken from the table: ⑥ the embassy (not marked in OSM), ⑦ TTCAP (the point is around the harbour wharf).
-- ⑧ Assembly hall: the table's point is next to the Fakaifou Town Council; OSM also has a Vaiaku Falekaupule next to the government building, about 1 kilometre away.
-  The reporters confirmed that the table's point (the Fakaifou one) is correct, so it is not changed.
 
 ## Base map
 - **Current: the single Sentinel-2 scene of 2026-01-05 (`basemap/s2_20260105_2x.webp`)**, the 10-metre imagery upscaled by two and sharpened into a static Web Mercator image,
@@ -55,53 +39,6 @@ The same day, the category of ⑦ TTCAP was changed from climate adaptation to T
 - The attribution follows the current wording on the Esri layer (Maxar has been renamed Vantor).
 - Earlier versions are in git history: the Sentinel-2 version (`800cae8`), the latest Esri version (`d6d7516`), the illustrated comparison file (`6fd3fdf`).
   Removing `TILES` goes back to the illustrated island outlines plus reef (administrative boundaries are not used, because Funafuti's administrative polygon encloses the whole lagoon).
-
-## Loading speed (09-29)
-The tile level was changed to pick, according to the view's zoom and the screen density, the level that is "just clear enough" (for how the generator does this, see `TILES` in `interactive-maps/README.md`),
-and to connect to the tile host in advance. Measured (no cache, from Taiwan):
-
-| View | Before | After |
-|---|---|---|
-| Desktop 720, ordinary screen | 70 tiles, 5.3 s | 20 tiles, 1.3 s |
-| Desktop 720, Retina | 247 tiles, 15.6 s | 70 tiles, 2.6 s |
-| Phone 353, 3x screen | 192 tiles, 12.0 s | 52 tiles, 1.9 s |
-
-Before the change, each tile of the 2022-06 version also redirected first to the version it actually lives in (301), so the number of requests was twice the number of tiles.
-Esri tiles cannot be stitched into one static image to speed things up (the licence does not allow it, see the previous section). The current Sentinel-2 static image takes only one request (280 KB).
-
-## Pin and info card design (two rounds of changes on 09-29)
-- Round one: the white backing of the text did not fit; the Tokyo illustrated style's white capsules and white cards looked like stickers on realistic imagery. Changed to a satellite theme,
-  with the direction following the typhoon short video (dark green plus yellow), and Reuters's "Concrete and coral", which uses white-text annotations on satellite imagery.
-- Round two: removed the coordinates and the line from the card to the pin, and the icons had too many outlines. Following the two guides distill and quieter in pbakaus/impeccable
-  (remove outlines, shadows and glows wherever possible and keep just one effect), pins are only a solid dot plus a light shadow,
-  and the point being introduced is enlarged with its place name turning yellow; the info card and title box also lost their thin borders.
-- Round three: photos should not be cropped so flat (changed to 3:2, the camera's original ratio); the title box moved to the right and stacked above the legend;
-  the info card can be dragged by pressing and holding, and follows when scrolling down to stay within the screen (`POPUP_FLOAT`).
-- Round four: pressing the photo should also drag the card (photos get `draggable="false"`, so iOS long-press does not bring up a menu); the title box and legend also follow scrolling but cannot be dragged;
-  Funafala is too far, so it is drawn in the inset map at the lower right (see the next section). Also fixed the problem where, when opening the URL directly with a window shorter than 1080, the top edge of the map was cut off.
-- Round five: added zoom, pressing and holding on desktop and a two-finger pinch on a phone, and after release it waits 1.5 seconds and then springs back to the original size
-  (only the base map is enlarged, with pins and names staying at their size and following by position; the first version enlarged the text too, and the text blurred);
-  phones and tablets also show the title (one size smaller, with the legend still hidden); the phone info card was enlarged from 40% to 50% width. The inset map is left for now, staying at the lower right.
-  Also fixed the problem of pins being drawn off after switching to the Sentinel-2 static image (the icon anchor looked only at `TILES`, fell back to the anchor of the illustrated-style water-drop pin, and the whole row was 13px too high).
-- Dragging to move after zooming (09-29): on a phone, one finger drags after zooming; it cannot be dragged beyond the map boundary, and on release it still waits 1.5 seconds before springing back. Without zoom, one finger still scrolls the article.
-- Later the desktop zoom was removed, leaving only the touch (phone, tablet) pinch zoom; the desktop press-and-hold version is at `8ebbddb`. The phone title was enlarged by one size (16 to 19px).
-- On release or manual zoom-out the view jumped back to where it had been zoomed, so it was changed to zoom in place: the map under the pinched point stays between the two fingers
-  (before the change the zoom centre was fixed at the position of the first pinch); the wait after release was changed from 1.5 seconds to 0.5 seconds.
-- After zooming and dragging to somewhere off screen, releasing and springing back returned to the original section (the page had not scrolled, so what you see after the spring-back is naturally the original section).
-  First changed to "while zoomed you can only move within the visible section", which went the wrong way round (`707cdd0`); changed to scrolling the page along when springing back:
-  the piece of map in the middle of the screen is still in the middle after springing back, stopping where it was moved. It uses `scrollIntoView`, which can scroll the outer page even from an iframe embedded in an article.
-- The name of the Friendship Garden (②) is fixed to the left of the pin (09-29: on the right it was blocked), using the spot's `"label": "left"`.
-- The inset map fades out during zoom (found on 09-29: after zooming and moving, place names ran onto the inset map, pins were covered by it, and dragging on it did not work), and reappears after the spring-back.
-- During the carousel the page scrolls along to the point being introduced (09-29): it does not scroll while the reader is pressing, scrolling or zooming, and scrolls only 0.5 seconds after release; when the map shows less than 60% of the screen
-  (embedded in an article, with the reader reading text) it does not scroll. When the URL is opened directly, it settles on the first point (the southern cluster) as soon as it loads, without first resting at the north end and then sliding down;
-  embedded in an article, it does not jump on load but follows only after the reader scrolls to the map and stops. The phone info card defaults to the bottom edge, and when it would cover a pin or name it moves up,
-  with the point being introduced heavily penalised and almost never covered; if the reader has dragged the card it stays where they put it.
-- 09-30 (after looking at the test site's feature page): the page scrolling along during the carousel was removed (no need to scroll automatically to find a position); the name of the Friendship Garden was moved up 8px (`label_dy`),
-  because at phone width it overlapped TCap 2 by about 7px.
-- The phone info card now defaults to the lower left of the visible section (09-29), and when scrolled to the bottom it stops above the attribution; desktop and tablet stay in the middle as before.
-  When scrolled to the very bottom it covers the names of TCap 1, Government Building and TCap 2, and the card can be dragged away.
-- Category colours: yellow, coral red, off-white and sky blue, which stand out against the blue sea, the teal-green lagoon and the green vegetation; pin numbers are always dark green text (contrast all above 6:1).
-- Design reference list: the parent folder's `logs/tuvalu-design-refs/design-refs-20260929.md` (local).
 
 ## How it differs from the Tokyo map
 - Fixed height of 1080px, with the width following the article column width (`HEIGHT`). On a phone it is taller than the screen, and readers scroll down to see it, so the scale does not shrink.
@@ -179,30 +116,6 @@ Embed code (switching back to the tall version at 700px and narrower; the hidden
 </div>
 </div>
 ```
-
-## Short video (2026-09-30)
-Shot with the Tokyo video's safe zone: 1080×1920, with 12% top, 15% bottom and 9% left and right left empty (the social platforms' interface covers them), and no outlines drawn.
-The camera is the same as Tokyo's: wide establishing shot → close in on ① → each point in turn up to ⑫ → pull back to the wide shot, 2 seconds per point, about 50 seconds in all.
-```
-python interactive-maps/tuvalu/build_video_basemap.py   # video-only base map (the whole atoll), skipped if it exists; needs network
-cd interactive-maps/video        # run npm ci first time; needs Chrome and ffmpeg
-node make_video.mjs --map ../tuvalu/tuvalu-map.html --zoom 16 --estab-out 0.65 --height 1920 \
-  --image ../tuvalu/basemap/video/s2_20260105_atoll_2x.webp
-```
-The result is in `video/out/tuvalu_1080x1920.mp4`, not in the repo. Add `--preview` to output only the wide shot, each point's close-up and the midpoint of each fly-over as PNGs, to check the composition first.
-How it differs from the Tokyo video:
-- The cards, title and place names follow this map's satellite theme: dark borderless cards, full-width photos, white text with outlines, the point being introduced enlarged and its name turning yellow.
-- The eight points at the south end are too dense, so the place names are laid out in two sets, wide shot and close-up, sliding between the two sets while zooming: laid out for the wide shot only, "Government Building" sticks right next to ① in the close-up.
-  The wide-shot set stacks the south-end names into two columns, left and right, and the penalty for being mistaken for the wrong point is the heaviest; the Friendship Garden on the left of the wide shot sticks to ⑤ or ③ however it is placed, so it is placed lower right, and in the close-up stays on the left as before.
-  The second version hid the names that did not fit in the wide shot first, and as a result some place names disappeared, so it was changed to what it is now.
-- ⑧→⑨ are about 6.5 kilometres apart (2897px at close-up zoom, against 1344px for Tokyo's longest leg), and mid-pan the camera first pulls out and then pushes in, so it does not feel like a whip pan.
-- ⑫ Funafala: the camera flies straight to it (from 09-30, video version only), while the interactive map still draws it in the inset at the lower right.
-  The video version also draws its pin on the main map, with the base map replaced by the whole atoll cut by `build_video_basemap.py` (the same scene, 2026-01-05, upscaled by two and sharpened the same way,
-  differing from the main map by only 2 to 3 levels on average where they overlap), not in the repo. ⑪→⑫ is about 22 kilometres, and midway it pulls out until the whole atoll can be seen and then pushes in, 3.1 seconds;
-  the final pull back from ⑫ to the wide shot is the same, 2.5 seconds. During the fly-over the info card and place names are first put away. The inset does not appear in the video.
-- In this scene there is a cumulus cloud over the southern half of the atoll: it enters the frame during the fly-over, and above and to the right of the Funafala close-up there is also cloud, though the island itself is not covered.
-- The close-up is zoom 16, and one 10-metre pixel is enlarged to about 4 screen pixels, so the blur shows, about the same as pinch-zooming to the maximum on the map.
-- The Copernicus attribution is enlarged to 17px and kept at the lower right (the licence condition requires it to be readable); that is outside the lower safe zone and may be covered by the platform's interface.
 
 ## Data sources and licences
 - Satellite imagery: Contains modified Copernicus Sentinel data 2026 (Sentinel-2, 2026-01-05; cropped, reprojected, upscaled and sharpened, attributed per the Copernicus legal notice).

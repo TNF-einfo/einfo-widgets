@@ -129,14 +129,3 @@ a rotating info card plus pulsing highlight on pins; starts at 720×476, rounded
 Tokyo instance boundary sources: prefecture boundaries from dataofjapan/land, the 23 wards of Tokyo plus neighbouring cities, towns and villages from smartnews-smri/japan-topography.
 **Do not switch to MapLibre** (it was tried, and rendering was abnormal when opened on real devices).
 
-## Serving routes (local review app, `scripts/review_app.py`)
-`/tokyo-map` (view), `/tokyo-map/download` (download the map file), `/tokyo-map/article` (three-breakpoint preview plus copy button).
-
-## Templating roadmap
-- **Stage 1 (done)**: split into `template/` + instance folders, with places and descriptions pulled out into `spots.py`; the Tokyo output matches the hand-tuned version.
-- **Stage 2 (done)**: any city → administrative boundaries fetched automatically from the extent of the SPOTS coordinates (Nominatim + Overpass + osm2geojson),
-  cached into the instance; spots missing coordinates are geocoded automatically. demo-kaohsiung proved it works (0 overlaps on desktop, coastline automatic).
-- **Stage 3 (done)**: **automatic label avoidance**: a collision engine using measurement (`getBoundingClientRect`); candidates for a pin name go right-middle → up/down → switch sides,
-  taking a fully clear one first and otherwise the one with the least overlap; the popup automatically picks the corner with the fewest pins; it avoids pin icons + the popup + each other. Labels are never moved by hand.
-- Dependency: `pip install osm2geojson` (for fetching boundaries). Validator: puppeteer-core headless (see the development notes).
-- **Not done**: packaging as an MCP (colleagues enter places plus descriptions and a map is generated), deferred to another time; the features work well and the command line is usable.

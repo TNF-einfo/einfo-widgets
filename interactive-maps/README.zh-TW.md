@@ -129,14 +129,3 @@ Leaflet + 內嵌 GeoJSON。斷點對齊 e-info 三檔嵌入寬度（桌機 720�
 東京實例界線來源：都縣界 dataofjapan/land、東京 23 區＋鄰縣市町村 smartnews-smri/japan-topography。
 **不要改用 MapLibre**（曾試、實機開啟時渲染異常）。
 
-## 供出路由（本機審核 app，`scripts/review_app.py`）
-`/tokyo-map`（看）、`/tokyo-map/download`（下載地圖檔）、`/tokyo-map/article`（三檔位示意＋複製鈕）。
-
-## 模板化路線
-- **Stage 1（完成）**：拆成 `template/` + 實例夾，把地點/敘述抽到 `spots.py`；東京輸出與手調版一致。
-- **Stage 2（完成）**：任意城市 → 由 SPOTS 座標範圍自動抓行政界線（Nominatim + Overpass + osm2geojson），
-  快取進實例；缺座標的 spot 自動地理編碼。demo-kaohsiung 證明可用（桌機 0 重疊、海岸線自動）。
-- **Stage 3（完成）**：標籤**自動避讓**——量測法（`getBoundingClientRect`）碰撞引擎，圖釘名候選右中→上下→換邊、
-  全清優先否則挑重疊最小；popup 自動選圖釘最少的角落；避開 pin圖示＋popup＋彼此。無手動移標籤。
-- 依賴：`pip install osm2geojson`（抓界線用）。驗證器：puppeteer-core headless（見開發筆記）。
-- **未做**：包成 MCP（同事輸入地點+敘述即生成）——待另行；目前功能完好、命令列可用。
