@@ -1,71 +1,74 @@
-# coast — 吐瓦魯，富納富提 海岸線變化
+# coast — Tuvalu, Funafuti coastline change
 
-富納富提主島豐阿法萊（Fongafale）瓦伊阿庫村一帶，2022 到 2026 年五個時間點的 Sentinel-2 衛星影像疊在一起，
-配字卡講填海造陸怎麼改寫潟湖這一側的海岸線。2026-10-02 開始做，設計參考吐瓦魯互動地圖、放上字卡，之後也可能做成影片，第一版先交極簡的。
+**English** | [繁體中文](README.zh-TW.md)
 
-**已刊出**：嵌在環資〈在一切沉沒之前——不願沉默的吐瓦魯〉<https://www.e-info.org.tw/node/243890>（2026-10-06 確認；
-文章 09-29 刊出，嵌入碼跟下面「嵌入」那段一字不差）。iframe 直接指 GitHub Pages 上的 `tuvalu-coast.html`，**改這個檔就是改線上文章**，
-字卡、地名、影像要動之前先跟地圖的維護者確認。
+Five Sentinel-2 satellite images from 2022 to 2026, of the area around Vaiaku village on Fongafale, the main island of Funafuti, are overlaid,
+with caption cards describing how land reclamation has rewritten the coastline on the lagoon side. Work began on 2026-10-02; the design follows the Tuvalu interactive map with caption cards added, a video version may follow, and the first version is kept minimal.
 
-## 檔案
-- `tuvalu-coast.html`：頁面本體，單一 HTML，不用 Leaflet。字卡文字、地名、畫框範圍都寫在檔內的 `STEPS`、`LABELS`、`WIN`。
-- `build_images.py`：抓五張影像寫進 `img/`（`--selftest` 檢查調色函式）。
-- `img/s2_<日期>.webp`：五張影像，各約 60～80 KB；`img/bounds.json` 是影像範圍，頁面的 `B` 要跟它一樣。
-- `build_timelapse.py`、`img/timelapse/`：只給影片用的每月縮時圖（見「影片版」），圖不進 repo，`list.json` 進 repo。
+**Published**: embedded in the Environmental Information Center (e-info) article 〈在一切沉沒之前——不願沉默的吐瓦魯〉 ("Before everything sinks: the Tuvalu that refuses to be silent") <https://www.e-info.org.tw/node/243890> (confirmed 2026-10-06;
+the article went out on 09-29, and its embed code is identical, character for character, to the one under "Embedding" below). The iframe points directly at `tuvalu-coast.html` on GitHub Pages, so **changing this file changes the live article**;
+check with the map's maintainer before touching the caption cards, place names or imagery.
 
-## 畫面與操作
-- 樣式照吐瓦魯互動地圖的衛星主題：深綠半透明無框卡片、黃色強調、白字深色描邊的地名、思源宋體標題、環資 logo。
-  地圖上沒有圖釘、線或框，新生地本身的白沙就看得出來；正在講的那一塊，地名變黃。
-- 字卡上排是五個日期，點了就淡入那一年的影像；也可以左右滑、按方向鍵。畫面露出六成以上時每 7 秒自動往下一步（播完從頭），
-  讀者點、滑、按鍵之後就不再自動播；系統設定減少動態時不自動播。吐瓦魯互動地圖的輪播是 4.2 秒，這裡字卡比較長，放慢到 7 秒。
-- 影像依晚的疊在上面，往後是淡入、往回是淡出，所以地名與影像不會錯開。
-- 畫框比例依嵌入的欄寬換：欄寬 600px 以上是正方形（桌機 720×720），以下是 2:3（平板 528×792、手機 353×529）。
-  頁面自己看 iframe 的長寬比排版：正方形時標題在左上（潟湖）、字卡在右下（外海）；直式時字卡橫跨下緣，
-  直式的框比較鬆，新生地剛好夾在標題框與字卡之間。
+## Files
+- `tuvalu-coast.html`: the page itself, a single HTML file, without Leaflet. The caption text, place names and frame extent are written in the file as `STEPS`, `LABELS` and `WIN`.
+- `build_images.py`: fetches the five images into `img/` (`--selftest` checks the colour-matching function).
+- `img/s2_<date>.webp`: the five images, about 60 to 80 KB each; `img/bounds.json` is the image extent, and the page's `B` must match it.
+- `build_timelapse.py`, `img/timelapse/`: monthly time-lapse frames used only for the video (see "Video version"); the images are not in the repo, `list.json` is.
 
-## 選片（2026-10-02）
-Planetary Computer 上這一帶雲量 60% 以下的 Sentinel-2 L2A 共 349 景，最早一景是 2019-10-24。每半年挑雲量最低的三景拉小圖，
-再挑填海區上方沒雲、看得出那個階段的：
+## Display and interaction
+- The style follows the satellite theme of the Tuvalu interactive map: borderless semi-transparent dark-green cards, yellow emphasis, place names in white with dark outlines, a Source Han Serif title, the e-info logo.
+  There are no pins, lines or boxes on the map; the white sand of the new land shows by itself, and the place name of the part being discussed turns yellow.
+- The top row of the card is the five dates; clicking one fades in that year's image. You can also swipe left and right or press the arrow keys. When at least 60% of the page is visible it advances to the next step every 7 seconds (and restarts from the beginning after the last),
+  and after the reader clicks, swipes or presses a key it stops auto-advancing; it does not auto-advance when the system is set to reduce motion. The Tuvalu interactive map's carousel runs at 4.2 seconds; the cards here are longer, so it is slowed to 7 seconds.
+- Images are stacked with the later ones on top, fading in going forward and fading out going back, so place names and images never fall out of step.
+- The frame ratio changes with the column width of the embed: at 600px and wider it is square (720×720 on desktop), below that 2:3 (tablet 528×792, phone 353×529).
+  The page checks the iframe's aspect ratio itself to lay out: when square, the title is at the upper left (lagoon) and the card at the lower right (open sea); when portrait, the card spans the bottom edge,
+  and the looser portrait frame leaves the new land sandwiched between the title box and the card.
 
-| 步驟 | 日期 | 景號 | 為什麼挑它 |
+## Choosing the images (2026-10-02)
+On Planetary Computer there are 349 Sentinel-2 L2A scenes of this area with cloud cover of 60% or less, the earliest from 2019-10-24. For every half year the three scenes with the lowest cloud cover were pulled as thumbnails,
+and from those the ones with no cloud over the reclaimed area that show each stage were chosen:
+
+| Step | Date | Scene ID | Why it was chosen |
 |---|---|---|---|
-| 填海之前 | 2022-08-09 | S2A_MSIL2A_20220809T222811_R072_T60LYR_20220811T084851 | 開工前最乾淨的一景 |
-| 第一階段施工中 | 2023-06-05 | S2A_MSIL2A_20230605T222801_R072_T60LYR_20230606T031347 | 新生地填到一半 |
-| 第一階段完工 | 2024-08-28 | S2A_MSIL2A_20240828T222751_R072_T60LYR_20240829T015044 | 第二階段（2024-10 動工）之前 |
-| 第二階段完工 | 2026-01-05 | S2B_MSIL2A_20260105T222759_R072_T60LYR_20260106T011006 | 跟互動地圖底圖同一景；2025-09-27 那景有霧和雲 |
-| 往北繼續填 | 2026-09-17 | S2C_MSIL2A_20260917T222801_R072_T60LYR_20260918T005311 | 最新一景，潟湖西側有兩小片雲 |
+| Before reclamation | 2022-08-09 | S2A_MSIL2A_20220809T222811_R072_T60LYR_20220811T084851 | the cleanest scene before work started |
+| Phase 1 under construction | 2023-06-05 | S2A_MSIL2A_20230605T222801_R072_T60LYR_20230606T031347 | the new land is half filled |
+| Phase 1 complete | 2024-08-28 | S2A_MSIL2A_20240828T222751_R072_T60LYR_20240829T015044 | before phase 2 (started 2024-10) |
+| Phase 2 complete | 2026-01-05 | S2B_MSIL2A_20260105T222759_R072_T60LYR_20260106T011006 | the same scene as the interactive map's base image; the 2025-09-27 scene has haze and cloud |
+| Filling further north | 2026-09-17 | S2C_MSIL2A_20260917T222801_R072_T60LYR_20260918T005311 | the latest scene, with two small patches of cloud on the west side of the lagoon |
 
-- 北段那塊新填地：2026-01、02 月的影像上還是淺綠色的淺灘，2026-04-15 已經填滿白沙，9 月更完整。
-  ⚠ 字卡把它跟「第三階段 2026 年 1 月啟動、往北再填 4 到 7 公頃」並列，但**影像上這塊是不是第三階段，沒有來源直接寫到**，
-  要請記者確認（他們 8 月在當地）。確認之前字卡只寫「影像上多了一片白色填地」，地名寫「北段新填地」。
-- 各景的大氣、海況不同，原樣疊起來切換會整張忽明忽暗，所以每張都照 2026-01-05 那景做直方圖匹配（只調色）。
-- 放大兩倍與銳化的參數跟互動地圖底圖一樣（UnsharpMask 半徑 1.6、55%）。10 公尺解析度，新生地約 100 公尺寬，桌機上約 18px。
+- The new fill in the north: on the images of January and February 2026 it is still a pale green shoal, by 2026-04-15 it is filled with white sand, and in September it is more complete.
+  ⚠ The caption card sets it alongside "phase 3 started in January 2026, filling another 4 to 7 hectares northwards", but **no source says directly that this patch on the image is phase 3**,
+  so the reporters need to confirm (they were on site in August). Until that is confirmed, the card says only "a patch of white fill has appeared on the image", and the place name reads "北段新填地" (the newly filled land in the north).
+- The scenes differ in atmosphere and sea state, so switching between them as they are makes the whole image flicker in brightness; every image is therefore histogram-matched to the 2026-01-05 scene (colour adjustment only).
+- The upscale factor of two and the sharpening parameters are the same as for the interactive map's base image (UnsharpMask radius 1.6, 55%). The resolution is 10 metres, the new land is about 100 metres wide, so about 18px on desktop.
 
-## 字卡出處
-2026-10-02 查的。字卡只改寫事實，不照抄報導段落（repo 收錄規則：不得含環資文章內容鏡像）。
+## Sources for the caption cards
+Checked on 2026-10-02. The cards only rewrite facts and do not copy passages from the reports (repo inclusion rule: no mirrors of e-info article content).
 
-1. **填海之前**：平均海拔約 2 公尺、NASA 2023 年評估海平面比 30 年前高將近 15 公分：
-   環資〈在一切沉沒之前——不願沉默的吐瓦魯〉<https://www.e-info.org.tw/node/243890>、
-   NASA〈NASA-UN Partnership Gauges Sea Level Threat to Tuvalu〉2023-08-15 <https://sealevel.nasa.gov/news/265/nasa-un-partnership-gauges-sea-level-threat-to-tuvalu>
-   （中央社 2024-09-25〈吐瓦魯難抵海平面上升 聯大會議力爭國際支持保主權〉也引同一組數字 <https://www.cna.com.tw/news/aopl/202409250208.aspx>）。
-   IPCC 最壞情境下 2050 到 2060 年富納富提將近一半土地每月大潮時淹水：UNDP TCAP 計畫頁 <https://www.undp.org/pacific/tcap>。
-2. **第一階段施工中**：2017 年展開（環資 node/243890；聯合國駐太平洋協調辦公室〈From Ocean to Land〉2025-10-14
-   <https://pacific.un.org/en/303495-ocean-land-tuvalu-reclaims-its-future-against-rising-seas>，綠色氣候基金 3600 萬美元也在這篇）；
-   UNDP 執行、潟湖砂土、人口最密集的瓦伊阿庫村旁：環資 node/243890。
-3. **第一階段完工**：2023 年底完工、長約 730 公尺、寬約 100 公尺、約 7.3 公頃、依 UNDP 設計標準可抵禦 2100 年以前的海平面上升：環資 node/243890；
-   7.3 公頃也見 UNDP〈Official Handing Over of Reclaimed Land to the Government of Tuvalu〉<https://www.undp.org/pacific/stories/official-handing-over-reclaimed-land-government-tuvalu>。
-4. **第二階段完工**：2024-10-29 動工、南側潟湖約 800 公尺、8 公頃、澳洲紐西蘭美國出資：UNDP〈Groundbreaking Ceremony Marks New Chapter in Tuvalu's Climate Resilience Journey〉
-   <https://www.undp.org/pacific/press-releases/groundbreaking-ceremony-marks-new-chapter-tuvalus-climate-resilience-journey>；
-   2025 年 10 月完工：UNDP 2025-10-15 新聞稿 <https://www.undp.org/pacific/press-releases/tuvalu-and-partners-deliver-landmark-coastal-adaptation-project-creating-new-land-future>、環資 node/243890；
-   兩期合計約 15 公頃：環資〈老派智慧之必要 吐瓦魯如何維繫逐漸消失的傳統？〉<https://www.e-info.org.tw/node/243894>。
-5. **往北繼續填**：第三階段 2026 年 1 月啟動、往北再填 4 到 7 公頃、2028 年中完工：環資 node/243890；
-   UNDP 2025-10-15 新聞稿也寫了下一期（TCAP 1B）要往主島北段的海岸延伸。影像上那塊填地是不是第三階段見上一節。
+1. **Before reclamation**: average elevation about 2 metres, and NASA's 2023 assessment that sea level is nearly 15 centimetres higher than 30 years ago:
+   e-info 〈在一切沉沒之前——不願沉默的吐瓦魯〉 <https://www.e-info.org.tw/node/243890>,
+   NASA, "NASA-UN Partnership Gauges Sea Level Threat to Tuvalu", 2023-08-15 <https://sealevel.nasa.gov/news/265/nasa-un-partnership-gauges-sea-level-threat-to-tuvalu>
+   (Central News Agency, 2024-09-25, 〈吐瓦魯難抵海平面上升 聯大會議力爭國際支持保主權〉 ("Tuvalu cannot withstand rising seas; at the UN General Assembly it fights for international support for its sovereignty") cites the same figures <https://www.cna.com.tw/news/aopl/202409250208.aspx>).
+   In the IPCC's worst-case scenario, nearly half of Funafuti's land would flood at monthly high tides between 2050 and 2060: UNDP TCAP project page <https://www.undp.org/pacific/tcap>.
+2. **Phase 1 under construction**: began in 2017 (e-info node/243890; UN Pacific Resident Coordinator's Office, "From Ocean to Land", 2025-10-14
+   <https://pacific.un.org/en/303495-ocean-land-tuvalu-reclaims-its-future-against-rising-seas>, which also gives the Green Climate Fund's USD 36 million);
+   implemented by UNDP, lagoon sand, next to Vaiaku, the most densely populated village: e-info node/243890.
+3. **Phase 1 complete**: finished at the end of 2023, about 730 metres long and about 100 metres wide, about 7.3 hectares, able to withstand sea-level rise up to 2100 under UNDP design standards: e-info node/243890;
+   7.3 hectares is also in UNDP, "Official Handing Over of Reclaimed Land to the Government of Tuvalu" <https://www.undp.org/pacific/stories/official-handing-over-reclaimed-land-government-tuvalu>.
+4. **Phase 2 complete**: started 2024-10-29, about 800 metres on the south lagoon side, 8 hectares, funded by Australia, New Zealand and the United States: UNDP, "Groundbreaking Ceremony Marks New Chapter in Tuvalu's Climate Resilience Journey"
+   <https://www.undp.org/pacific/press-releases/groundbreaking-ceremony-marks-new-chapter-tuvalus-climate-resilience-journey>;
+   completed in October 2025: UNDP press release of 2025-10-15 <https://www.undp.org/pacific/press-releases/tuvalu-and-partners-deliver-landmark-coastal-adaptation-project-creating-new-land-future>, e-info node/243890;
+   about 15 hectares for the two phases together: e-info 〈老派智慧之必要 吐瓦魯如何維繫逐漸消失的傳統？〉 ("The need for old-fashioned wisdom: how does Tuvalu sustain a disappearing tradition?") <https://www.e-info.org.tw/node/243894>.
+5. **Filling further north**: phase 3 started in January 2026, filling another 4 to 7 hectares northwards, to be completed in mid-2028: e-info node/243890;
+   the UNDP press release of 2025-10-15 also describes the next phase (TCAP 1B) extending along the northern coast of the main island.
+   Whether the fill on the image is phase 3 is covered in the previous section.
 
-UNDP 的頁面擋 WebFetch，是用 crawl4ai 渲染抓的。中央社的 MCP 當天連不上（401），改用網頁搜尋。
+UNDP's pages block WebFetch, so they were fetched with crawl4ai rendering. The Central News Agency MCP could not connect that day (401), so web search was used instead.
 
-## 嵌入
-首頁 <https://tnf-einfo.github.io/einfo-widgets/> 這一列的「複製嵌入碼」產出的就是這段。外框比例用 container query 看**欄寬**
-（不看視窗寬），平板的 528 欄寬也會換成直式；不支援 container query 的舊瀏覽器一律正方形，照樣能用。
+## Embedding
+The "copy embed code" button on this row of the home page <https://tnf-einfo.github.io/einfo-widgets/> outputs this block. The frame ratio uses a container query on the **column width**
+(not the viewport width), so a 528 tablet column also switches to portrait; older browsers without container query support always get a square, and it still works.
 
 ```html
 <style>.eic-tuvalu-coast{container-type:inline-size;max-width:720px;margin:0 auto}.eic-tuvalu-coast>div{position:relative;aspect-ratio:1/1}@container (max-width:600px){.eic-tuvalu-coast>div{aspect-ratio:2/3}}</style>
@@ -79,61 +82,61 @@ UNDP 的頁面擋 WebFetch，是用 crawl4ai 渲染抓的。中央社的 MCP 當
 </div>
 ```
 
-## 待確認
-- 北段新填地是不是第三階段（見「選片」）。
-- 字卡文字與標題（「海岸線變化 2022–2026」）：照中文寫作規則寫的，還沒確認過。
-- 要不要加的東西（都還沒做，先問）：TTCAP（台灣協助的那段在港口一帶，10 公尺影像上看不出變化）、新生地描邊或上色、
-  左右拖曳的前後對照。
-- 影片版字卡內文要不要只留標題與日期（10-12 起待決定，見下一節）。
+## To be confirmed
+- Whether the new fill in the north is phase 3 (see "Choosing the images").
+- The caption text and the title ("海岸線變化 2022–2026", "Coastline change 2022–2026"): written following the Chinese writing rules, not yet confirmed.
+- Things to add or not (none done yet, ask first): TTCAP (the part Taiwan helped with is around the harbour, and no change can be seen on 10-metre imagery), outlining or colouring the new land,
+  a left-right drag before-and-after comparison.
+- Whether the video version's cards should keep only the title and date (undecided since 10-12, see the next section).
 
-## 影片版（2026-10-12）
-直式 1080×1920、約 17 秒的縮時，安全區照 `video/make_video.mjs`：上 12%、下 15%、左右 9%。
-同一天改了好幾版：鏡頭不動、每步停 7 秒、41 秒（`b878d55`）→ 每步 5 秒加慢慢推近（`e17204f`）→
-每月一張的縮時、階段停 3 秒、左下跑年月（`a8be750`）→ 現在這版
-（左下的年月拿掉、改在字卡上排的分頁跟著跳，縮時加密到一秒五張，字卡不停、時間都給縮時，修了調色變暗與畫質，鏡頭固定不推近）。
+## Video version (2026-10-12)
+A vertical 1080×1920 time-lapse of about 17 seconds, with the safe zone following `video/make_video.mjs`: 12% top, 15% bottom, 9% left and right.
+Several versions were made on the same day: fixed camera, 7 seconds per step, 41 seconds (`b878d55`) → 5 seconds per step with a slow push-in (`e17204f`) →
+one frame per month, 3 seconds per stage, year and month running at the lower left (`a8be750`) → the current version
+(the year and month at the lower left removed, with the tabs along the top of the card jumping along instead; the time-lapse densified to five frames a second, the card never pausing and all the time given to the time-lapse; the colour-matching darkening and image quality fixed; camera fixed, no push-in).
 ```
-python interactive-maps/tuvalu/coast/build_timelapse.py   # 縮時用圖，照 img/timelapse/list.json 補抓缺的（需連網）
-cd interactive-maps/video        # 第一次先 npm ci；要有 Chrome 與 ffmpeg
-node make_coast_video.mjs --preview   # 五個階段各一張 PNG，看構圖
-node make_coast_video.mjs             # → out/tuvalu-coast_v2_1080x1920.mp4（不進 repo；版號是檔頭的 VERSION，重產新版就加一）
+python interactive-maps/tuvalu/coast/build_timelapse.py   # time-lapse images: fetches any missing ones per img/timelapse/list.json (needs network)
+cd interactive-maps/video        # run npm ci first time; needs Chrome and ffmpeg
+node make_coast_video.mjs --preview   # one PNG per each of the five stages, to check the composition
+node make_coast_video.mjs             # → out/tuvalu-coast_v2_1080x1920.mp4 (not in the repo; the version number is VERSION at the top of the file, add one when regenerating a new version)
 ```
-- 直接開這一頁、注入影片用的 CSS（標題框置中、字卡放大到 1080 寬的字級），**頁面檔本身不改**（它就是線上文章）。
-- 縮時用圖（`build_timelapse.py`）：相鄰兩個階段之間切成 16 格，每格挑離中點最近、雲量 3% 以下、眼睛看過沒雲的一天，整格都沒有就空著。
-  目前 14 張，四段各 2、2、4、1 張，加五個階段（10-12 那版是雲量 25% 以下、59 張，10-19 改成抽掉有雲的，見下一條）。
-  放大銳化跟 `build_images.py` 相同；調色一樣對齊 2026-01-05 那景，但分布只拿 SCL 判為沒雲的像素算（`match_clear`）。
-  整張一起算的話大片雲占掉亮部，陸地和海會被壓暗，像晚上。
-  影片用的圖存無損 PNG（五個階段也照同樣做法另做一張，不用互動頁的有損 WebP），14 張約 17 MB。
-  圖、原始解析度的 RGB 與 SCL（`raw/`）、算雲量用的 SCL 小圖（`scl/`，347 景約 45 MB）都不進 repo，挑片結果 `img/timelapse/list.json` 進 repo；
-  要重挑加 `--reselect`（SCL 小圖抓過的不再抓），調色改了加 `--force` 重做。
-- 抽掉有雲的影格（10-19，v2）：10-12 那份清單裁成影片畫面看，59 張裡 47 張看得到雲、雲影或霧。改法：
-  - 雲量只算影片畫面露出的那塊（`VIEW`，`make_coast_video.mjs` 會印出來），並扣掉前後 90 天內其他景有三成以上也判成雲的像素
-    （浪花、白沙、填好的地這些不會動的）。晴天在畫面裡原本有 1～9%，扣掉後多半剩 0.1～0.7%。門檻定 3%：施工中剛填的白沙與濁水變得快、扣不掉，
-    晴天也會到 2.5%（2025-02-14）。整幅雲量不再先篩（2026-09-07 整幅 59% 是雲，這一小塊是晴的），這段期間 347 景都抓了 SCL 小圖。
-  - SCL 抓不到小積雲、雲影和薄霧，扣掉後只剩 0.2% 的也可能有雲，所以門檻內的候選逐張裁成影片畫面看過，看到的 53 天記在 `REJECT`（日期與看到什麼）。
-  - 結果：原本 59 張留下 12 張；同一格裡換上更晴的兩天（2023-10-13 → 2023-09-28、2025-01-15 → 2024-12-31），其餘有雲的格整格都找不到晴天，空著。
-  - 階段影像：2026-09-17 潟湖上有兩團雲，影片改用同月的 2026-09-07（`SWAP`；09-02 雲更多，九月其他景整幅都是雲），互動頁照舊用 09-17。
-    09-07 右側外海還有一小片很淡的灰影。2026-01-05 下緣右側外海有一道很淡的彩色條紋（疑似小雲，在字卡下方），同月只有 01-20 可換、雲更多，所以留著。
-  - 影片腳本改照 `list.json` 的 `key` 認第幾個階段（09-07 的檔名對不上頁面的 09-17），輸出檔名加版號。節奏照舊，每段 3.5 秒由那段的圖平分，
-    一段只剩 2 到 5 張，0.7 到 1.75 秒換一張，不再是一秒 5 張。10-12 那版（`out/tuvalu-coast_1080x1920.mp4`，檔名沒有版號）留著沒蓋掉。
-- 畫質：影片壓縮用 CRF 17、preset slow（預設 CRF 23 在縮時那段會糊成方塊），10-12 那版 16.5 秒約 13 MB，v2 16.0 秒約 8 MB（圖少，壓起來比較小）。剩下的軟是 Sentinel-2 本身的 10 公尺解析度，
-  1080 寬的畫面上一格要放大成三四個像素；要更清楚得用高解析商用影像，Esri 的不准截圖做成影片，要環資書面申請（見 `../README.md`「底圖」）。
-- 播法：第一張停 0.5 秒；每段 3.5 秒，那段的縮時圖連同下一個階段那張平分（17 張就是一秒 5 張，每張六成時間淡入、四成停住），
-  字卡到了階段那張就換（文字在淡入的前四分之一淡出、換字、再淡入），不停；最後多停 1.5 秒，整支 16 秒左右。兩個階段之間字卡維持上一段，
-  上排目前那一格顯示縮時的年月，到下一個階段跳下一格、原來那格變回它的日期。沒有 `list.json` 就只播五個階段那五張。
-- 字卡內文一兩秒讀不完，影片版要不要只留標題與日期還待決定（10-12 起）。
-- 鏡頭固定：縮放取剛好把新生地（`FOCUS`，北到北段新填地、南到第二階段的尾巴）放進標題框與最高那張字卡之間的大小，
-  但不小於影像鋪滿畫面，目前 1.755 倍；放得越小，10 公尺的影像看起來越不糊。推近的版本在 `9a2f361`。逐幀截，整支一兩分鐘產完。
-- 「太平洋」在頁面上的位置到 1080 寬會落到右緣安全區外，影片版往內、往上移到離岸約 400 公尺（`OCEAN`）。
-- Copernicus 出處放大到 17px 留在左下角，跟吐瓦魯地圖那支一樣在下方安全區外，可能被平台介面蓋到。
+- It opens this page directly and injects CSS for the video (title box centred, card enlarged to the type size for a 1080-wide frame), **without changing the page file itself** (it is the live article).
+- Time-lapse images (`build_timelapse.py`): between each pair of adjacent stages the span is cut into 16 slots, and for each slot the day nearest the midpoint with cloud cover of 3% or less and checked by eye to be cloud-free is chosen; if no day in a slot qualifies, it is left empty.
+  Currently 14 images, 2, 2, 4 and 1 for the four spans, plus the five stage images (the 10-12 version used a threshold of 25% cloud cover and had 59 images; on 10-19 it was changed to drop the cloudy ones, see the next item).
+  The upscaling and sharpening are the same as `build_images.py`; the colour matching is likewise aligned to the 2026-01-05 scene, but the distribution is computed only from pixels the SCL marks as cloud-free (`match_clear`).
+  Computing over the whole image lets large clouds take over the highlights, and the land and sea get pressed dark, like night.
+  The images for the video are stored as lossless PNG (the five stages are also made separately the same way, without using the interactive page's lossy WebP), 14 images of about 17 MB.
+  The images, the original-resolution RGB and SCL (`raw/`), and the small SCL images used to compute cloud cover (`scl/`, 347 scenes, about 45 MB) are all kept out of the repo; the selection result `img/timelapse/list.json` is in the repo;
+  to reselect add `--reselect` (small SCL images already fetched are not fetched again), and if the colour matching changed add `--force` to redo it.
+- Dropping the cloudy frames (10-19, v2): the 10-12 list was cropped to the video frame and inspected, and 47 of the 59 images showed cloud, cloud shadow or haze. The fix:
+  - Cloud cover is computed only over the part shown in the video frame (`VIEW`, which `make_coast_video.mjs` prints), minus pixels that other scenes within 90 days before and after also judged as cloud at 30% or more
+    (surf, white sand and finished land, which do not move). A clear day originally showed 1 to 9% in the frame, and after subtracting mostly 0.1 to 0.7% remains. The threshold is set at 3%: freshly placed white sand and turbid water under construction change quickly and cannot be subtracted,
+    and a clear day can reach 2.5% (2025-02-14). The whole-image cloud cover no longer pre-filters (on 2026-09-07 59% of the whole image was cloud, but this small piece was clear), and small SCL images were fetched for all 347 scenes in this period.
+  - SCL misses small cumulus, cloud shadow and thin haze, so even one with only 0.2% left after subtraction may have cloud; the candidates within the threshold were therefore cropped to the video frame and inspected one by one, and the 53 days rejected are recorded in `REJECT` (the date and what was seen).
+  - Result: of the original 59, 12 remain; two days in the same slot were swapped for clearer ones (2023-10-13 → 2023-09-28, 2025-01-15 → 2024-12-31), and the other cloudy slots had no clear day at all and are left empty.
+  - Stage images: on 2026-09-17 there are two clouds over the lagoon, so the video uses 2026-09-07 of the same month (`SWAP`; 09-02 has more cloud, and the other September scenes are cloudy over the whole image), while the interactive page keeps 09-17.
+    On 09-07 there is still a small, very faint grey shadow over the open sea on the right. On 2026-01-05 there is a very faint coloured streak (a suspected small cloud, under the card) over the open sea at the lower right, and the only replacement in the same month is 01-20, which has more cloud, so it stays.
+  - The video script now identifies which stage an image belongs to by the `key` in `list.json` (the 09-07 filename does not match the page's 09-17), and the output filename gets a version number. The pace is unchanged, 3.5 seconds per span shared equally among that span's images,
+    and a span has only 2 to 5 images left, so an image changes every 0.7 to 1.75 seconds, no longer 5 a second. The 10-12 version (`out/tuvalu-coast_1080x1920.mp4`, without a version number in its name) was kept and not overwritten.
+- Quality: video compression uses CRF 17 and preset slow (the default CRF 23 smears into blocks in the time-lapse part); the 10-12 version of 16.5 seconds is about 13 MB, and v2 of 16.0 seconds is about 8 MB (fewer images compress smaller). The remaining softness is Sentinel-2's own 10-metre resolution,
+  where on a 1080-wide frame one pixel has to be enlarged to three or four; to get clearer you would need high-resolution commercial imagery, but Esri's may not be screen-captured into a video and needs a written application to e-info (see "Base map" in `../README.md`).
+- Playback: the first image holds for 0.5 seconds; each span is 3.5 seconds, shared equally among that span's time-lapse images and the next stage's image (17 images means 5 a second, each spending 60% of its time fading in and 40% held),
+  and the card changes when it reaches a stage image (the text fades out in the first quarter of the fade-in, changes, and fades in again), without pausing; the end holds an extra 1.5 seconds, about 16 seconds in all. Between two stages the card stays on the previous one,
+  and the currently active cell in the top row shows the time-lapse's year and month, then at the next stage jumps to the next cell and the earlier cell turns back to its date. Without `list.json` it plays only the five stage images.
+- The card text cannot be read in a second or two; whether the video version should keep only the title and date is still undecided (since 10-12).
+- Fixed camera: the zoom is the size that just fits the new land (`FOCUS`, north to the new fill in the north, south to the tail of phase 2) between the title box and the tallest card,
+  but not smaller than the image covering the frame, currently 1.755 times; the smaller it is placed, the less blurry the 10-metre imagery looks. The push-in version is at `9a2f361`. Frames are captured one by one, and the whole video takes a minute or two to produce.
+- The position of "太平洋" (Pacific Ocean) on the page falls outside the right-edge safe zone at 1080 width, so the video version moves it inward and up to about 400 metres offshore (`OCEAN`).
+- The Copernicus attribution is enlarged to 17px and kept at the lower left, like the Tuvalu map's video; it is outside the lower safe zone and may be covered by the platform's interface.
 
-## 重產
+## Regenerating
 ```
-python interactive-maps/tuvalu/coast/build_images.py          # 五張都在就跳過；加 --force 重抓（需連網）
+python interactive-maps/tuvalu/coast/build_images.py          # skipped if all five exist; add --force to fetch again (needs network)
 python interactive-maps/tuvalu/coast/build_images.py --selftest
 ```
-改字卡或地名直接改 `tuvalu-coast.html`，不用重跑。
+To change the caption cards or place names, edit `tuvalu-coast.html` directly; no need to rerun anything.
 
-## 資料來源與授權
-- 衛星影像：Contains modified Copernicus Sentinel data 2022–2026（Sentinel-2 L2A，經 Microsoft Planetary Computer 取得；
-  裁切、重投影、調色、放大銳化過，依 Copernicus 法律聲明標示）。
-- 字卡：改寫自環境資訊中心〈吐瓦魯：海浪帶不走的家〉專題、聯合國開發計劃署、聯合國駐太平洋協調辦公室、NASA（見「字卡出處」）。
+## Data sources and licences
+- Satellite imagery: Contains modified Copernicus Sentinel data 2022–2026 (Sentinel-2 L2A, obtained through Microsoft Planetary Computer;
+  cropped, reprojected, colour-adjusted, upscaled and sharpened, attributed per the Copernicus legal notice).
+- Caption cards: adapted from the Environmental Information Center's 〈吐瓦魯：海浪帶不走的家〉 ("Tuvalu: the home the waves cannot take away") feature, the UN Development Programme, the UN Pacific Resident Coordinator's Office and NASA (see "Sources for the caption cards").

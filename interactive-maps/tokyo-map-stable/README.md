@@ -1,27 +1,29 @@
-# tokyo-map-stable — 東京・防災・生態 另類旅遊地圖（**目前的交付版**）
+# tokyo-map-stable — Tokyo disaster-prevention and ecology alternative travel map (**current delivery version**)
 
-**地名標籤是手動排好的、不會重疊**，也是〈環境資訊中心〉文章
-[node/243698](https://e-info.org.tw/node/243698) 實際採用的那一版。
-原始出處：commit `8fcb50e` 原樣取回。
+**English** | [繁體中文](README.zh-TW.md)
 
-- `tokyo-bousai-map.html` — 地圖本體。**要嵌進文章就用這支**（嵌入碼請到
-  <https://tnf-einfo.github.io/einfo-widgets/> 按「複製嵌入碼」）。
-- `article-preview.html` — 三檔位（720／528／352.8）示意頁。
-  ⚠️ 這支的「複製完整嵌入碼」鈕是舊做法，用 `fetch` 抓地圖檔、且需要在本機審核 app 下開才會動；
-  **現在請直接用上面那個首頁的複製鈕**，不要用這裡的。
+**The place-name labels are placed by hand and do not overlap.** This is the version actually used in the Environmental Information Center (e-info) article
+[node/243698](https://e-info.org.tw/node/243698).
+Origin: retrieved unchanged from commit `8fcb50e`.
 
-## 為什麼保留這一版當交付版
+- `tokyo-bousai-map.html`: the map itself. **Use this file to embed in an article** (get the embed code from
+  <https://tnf-einfo.github.io/einfo-widgets/> with the "copy embed code" button).
+- `article-preview.html`: a preview page for the three breakpoints (720, 528, 352.8).
+  ⚠️ The "copy full embed code" button on this page is the old approach: it uses `fetch` to get the map file and only works when opened under the local review app;
+  **use the copy button on the home page above instead**, not the one here.
 
-`template/gen_map.py` 的自動排版（auto-layout）已經可以吃任意城市，但標籤位置是程式排的，
-與這一版手排的結果**不一樣**——見 `../tokyo-autolayout-test/`。2026-08-25 定案：
-**發稿用這一版手調的**，自動排版那份標為測試、先不發稿。
+## Why this version is kept as the delivery version
 
-手調版的代價是**無法重生**（標籤位置不在 `spots.py` 裡，是直接寫在產出的 HTML 上），
-所以要改內容就得手改這個檔，或改用自動排版那條路。
+The auto-layout in `template/gen_map.py` can already handle any city, but label positions are computed by the program and
+**differ** from this hand-placed version; see `../tokyo-autolayout-test/`. Decided on 2026-08-25:
+**publish the hand-tuned version**, and mark the auto-layout copy as a test, not yet for publishing.
 
-## 動過的地方
+The price of the hand-tuned version is that it **cannot be regenerated** (the label positions are not in `spots.py`; they are written directly into the output HTML),
+so changing the content means editing this file by hand, or switching to the auto-layout route.
 
-- **2026-08-25**：把說明卡照片的 `loading="lazy"` 拿掉（只動這一個屬性）。
-  說明卡是輪播的，每輪會插入一個新的 `<img>`，惰性載入的 intersection observer
-  判不出它可見 → 照片會時有時無地閃掉、量到 `naturalWidth 0`。
-  這個檔無法重生，所以是就地手改；`gen_map.py` 那邊也同步修好了。
+## What was changed
+
+- **2026-08-25**: removed `loading="lazy"` from the photos on the info cards (this one attribute only).
+  The cards rotate, and each round inserts a new `<img>`; the lazy-loading intersection observer
+  could not tell that it was visible, so the photo flashed in and out and measured `naturalWidth 0`.
+  This file cannot be regenerated, so the edit was made in place by hand; the same fix was made in `gen_map.py`.

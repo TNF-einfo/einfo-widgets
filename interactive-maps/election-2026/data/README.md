@@ -1,77 +1,79 @@
-# data — 2026 縣市長選舉地圖的測試資料
+# data — test data for the 2026 county and city mayor election map
 
-下載日期一律 2026-11-17。請求匿名（User-Agent 只寫用途 `einfo-election-map/0.1`），每個請求間隔 2 秒。
-`raw/` 裡是原樣下載的檔案，只當資料讀；整理好的檔案在這一層。
+**English** | [繁體中文](README.zh-TW.md)
 
-## 檔案
+All download dates are 2026-11-17. Requests are anonymous (the User-Agent states only the purpose, `einfo-election-map/0.1`), with a 2-second gap between requests.
+`raw/` holds the files exactly as downloaded, to be read only; the processed files are at this level.
 
-| 檔案 | 內容 | 怎麼來的 |
+## Files
+
+| File | Contents | Where it comes from |
 |---|---|---|
-| `mayor_2022.json` | 2022 年 22 縣市首長選舉結果：每縣市的選舉人數、投票數、有效票、無效票、投票率，以及每位候選人的姓名、政黨、得票數、得票率、是否當選，依得票數排序 | `scripts/fetch_cec.py` |
-| `referendum21_2025.json` | 2025-08-23 全國性公投第 21 案（核三繼續運轉）22 縣市的同意、不同意、有效、無效、投票權人數、投票率，與環資 2025 年地圖用的指標 `margin`＝（同意－不同意）／投票數（含無效票）×100 | `scripts/fetch_cec.py` |
-| `counties.geojson` | 22 縣市界，已簡化（容差 0.001 度、座標留 4 位小數），313 KB，gzip 後 78 KB；0.002 度在臺北市拉近時看得出折角，11-17 截圖比過改用 0.001 度。屬性只有 `code`（跟中選會同一套代碼）與 `name` | `scripts/build_counties.py` |
-| `raw/cec_live_2022/` | 2022 年中選會開票網頁的兩段 HTML（Wayback 存檔）：屏東縣長候選人得票數（`TC_`）、臺北市長選舉概況（`SC_`），寫開票夜解析程式時拿來測 | Wayback Machine |
-| `worst_case.json` | 最壞資料（break-ui 用，只在本機切換），格式同 `mayor_2022.json`，另加 `status`、`stations`、`updated`、`note` 欄位，說明見檔內 `meta.note` | 一次性產生 |
-| `tags.csv` | 六都兩位候選人的環境政見標籤（`code,county,candidate,tags`，標籤用「、」分隔）；地圖只顯示當選人那一列，只用在 2026 年的結果；`county` 欄只給人看，對應用 `code` | 編輯提供 |
-| `party_codes_2026.json` | 2026 才出現、2022 中選會政黨代碼表沒有的 5 個小黨（`party_code,party_name,color_code`，代碼 90001 起自訂，地圖塗灰）；`fetch_live.py` 與 `build_map.py` 都把它併進代碼表，「台」「臺」兩種寫法都認。開票夜若中選會頁面的黨名跟這裡不同，在這裡補 | 從 `candidates_2026.csv` 對代碼表找出（11-27） |
-| `candidates_2026.csv` | 2026 年 22 縣市的候選人與推薦政黨（`code,county,name,party`，照 115 年選舉公報，前兩位的順序是測試用的、不是號次）；首頁版字型預先收這些字（開票夜名字才從 `live.json` 進來），假中選會 `scripts/fake_cec.py` 也讀它 | 從 `preview/make_test_2026.py` 的名單抄出 |
-| `results_2026_template.csv`、`referendum22_2026_template.csv` | 開票夜手動輸入的空白範本（22 縣市的代碼與名稱已填），欄位見 SPEC「開票夜步驟」 | 手寫 |
-| `results_2026.csv`／`.json`、`referendum22_2026.csv`／`.json` | 開票夜才有：抓下來或手動抄的結果，與轉給產生器的 JSON | `scripts/fetch_live.py` |
-| `raw/cec_live_2026/` | 開票夜才有：抓到的開票頁原樣 | `scripts/fetch_live.py` |
+| `mayor_2022.json` | Results of the 2022 mayor and magistrate elections in 22 counties and cities: for each, the number of electors, votes cast, valid votes, invalid votes and turnout, plus each candidate's name, party, votes, vote share and whether elected, sorted by votes | `scripts/fetch_cec.py` |
+| `referendum21_2025.json` | For the nationwide referendum case 21 (continued operation of Maanshan nuclear plant) of 2025-08-23, the yes votes, no votes, valid votes, invalid votes, number of eligible voters and turnout in 22 counties and cities, and the indicator `margin` = (yes − no) / votes cast (including invalid votes) × 100, which the 2025 e-info map used | `scripts/fetch_cec.py` |
+| `counties.geojson` | Boundaries of the 22 counties and cities, simplified (tolerance 0.001 degree, coordinates kept to 4 decimal places), 313 KB, 78 KB after gzip; at 0.002 degree the corners are visible when zooming in on Taipei City, and after comparing screenshots on 11-17 it was changed to 0.001 degree. The only properties are `code` (the same code set as the Central Election Commission) and `name` | `scripts/build_counties.py` |
+| `raw/cec_live_2022/` | Two HTML fragments of the Central Election Commission's 2022 vote-counting pages (Wayback captures): the Pingtung County magistrate candidates' votes (`TC_`) and the Taipei City mayoral election overview (`SC_`), used for testing when writing the election-night parser | Wayback Machine |
+| `worst_case.json` | Worst-case data (for break-ui, switched on locally only), in the same format as `mayor_2022.json` with the extra fields `status`, `stations`, `updated` and `note`; see `meta.note` in the file | generated once |
+| `tags.csv` | Environmental-policy tags for the two candidates in each of the six special municipalities (`code,county,candidate,tags`, tags separated by "、"); the map shows only the row of the winner, and only for the 2026 results; the `county` column is for human readers, and matching uses `code` | provided by the editors |
+| `party_codes_2026.json` | The 5 small parties that appear only in 2026 and are absent from the 2022 Central Election Commission party code table (`party_code,party_name,color_code`, codes self-assigned from 90001, drawn grey on the map); `fetch_live.py` and `build_map.py` both merge it into the code table and accept both the "台" and "臺" spellings. If on election night a party name on the Commission's page differs from the one here, add it here | found by checking `candidates_2026.csv` against the code table (11-27) |
+| `candidates_2026.csv` | Candidates and nominating parties in the 22 counties and cities in 2026 (`code,county,name,party`, from the 115th-year (2026) election bulletin; the order of the first two is for testing and is not the ballot number); the home-page version's fonts are pre-subset to these characters (on election night the names come in from `live.json`), and the fake Central Election Commission `scripts/fake_cec.py` also reads it | copied from the list in `preview/make_test_2026.py` |
+| `results_2026_template.csv`, `referendum22_2026_template.csv` | Blank templates for manual entry on election night (the codes and names of the 22 counties and cities are filled in); for the columns see "election-night steps" in SPEC | written by hand |
+| `results_2026.csv` / `.json`, `referendum22_2026.csv` / `.json` | Exist only on election night: results fetched or copied by hand, and the JSON passed to the generator | `scripts/fetch_live.py` |
+| `raw/cec_live_2026/` | Exists only on election night: the vote-counting pages as fetched | `scripts/fetch_live.py` |
 
-重產：
+Regenerating:
 
 ```
-python -I scripts/fetch_cec.py            # 原始檔已在 raw/ 就不重抓，加 --force 重抓
-python -I scripts/build_counties.py 0.001 # 印出各種容差的大小，寫出指定容差那一份
-python -I build_referendum.py             # 公投地圖：data/referendum21_2025.json → referendum-2026.html；開票夜加 --data 指到第 22 案的資料檔
+python -I scripts/fetch_cec.py            # skipped if the original files are already in raw/; add --force to fetch again
+python -I scripts/build_counties.py 0.001 # prints the sizes at various tolerances and writes the file for the given tolerance
+python -I build_referendum.py             # referendum map: data/referendum21_2025.json → referendum-2026.html; on election night add --data pointing to the case 22 data file
 ```
 
-`referendum21_2025.json` 的 `case` 是案號、地圖標題用的簡稱、主文、投票日、投票權人總額（null＝22 縣市加總），`fetch_cec.py` 從 `raw/cec_db/ref_list_N.json` 寫入，簡稱是手寫的。
+The `case` in `referendum21_2025.json` holds the case number, the short name used in the map title, the question text, the voting date and the total number of eligible voters (null = the sum of the 22 counties and cities). `fetch_cec.py` writes it from `raw/cec_db/ref_list_N.json`; the short name is written by hand.
 
-各種容差量到的大小（22 縣市、裁掉東沙南沙釣魚臺後）：
+Sizes measured at various tolerances (22 counties and cities, after cropping out Pratas, the Spratlys and the Diaoyutai Islands):
 
-| 容差（度） | 頂點數 | GeoJSON | gzip |
+| Tolerance (degrees) | Vertices | GeoJSON | gzip |
 |---|---|---|---|
-| 0（原始） | 306,011 | 5,617 KB | 851 KB |
+| 0 (original) | 306,011 | 5,617 KB | 851 KB |
 | 0.0005 | 29,341 | 543 KB | 138 KB |
 | 0.001 | 16,830 | 313 KB | 78 KB |
 | 0.002 | 9,884 | 186 KB | 47 KB |
 | 0.004 | 6,044 | 116 KB | 28 KB |
 
-## 來源與授權
+## Sources and licences
 
-### 中央選舉委員會 選舉及公投資料庫
-- 網站：<https://db.cec.gov.tw/>。資料是網站自己讀的靜態 JSON，路徑規則（從網站的 JS 讀出來的）：
-  `https://db.cec.gov.tw/static/elections/data/{tickets|profiles}/ELC/{C1|C2}/00/{主題代碼}/C/00_000_00_000_0000.json`，
-  公投是 `https://db.cec.gov.tw/static/referendums/data/{tickets|profiles}/N/{主題代碼}/C/00_000_00_000_0000.json`。
-  C1＝直轄市長、C2＝縣市長（`/static/elections/configs/ELC_subjects.json`）；主題代碼查 `/static/elections/list/ELC_C1.json`、`ELC_C2.json`、`/static/referendums/list/N.json`。
-- 用到的主題：111年直轄市長選舉 `05cc7b904c7a30cc7c88d5b10898c98e`、111年縣市長選舉 `63615098f5afa8ec53159c4a86fc01d3`、
-  111年嘉義市長重行選舉 `1275d73551f2c0caf202e803b1766057`（2022-12-18）、公投第 21 案 `67e0b4764145bc1edb0eb02f11b383ff`。
-- 政黨配色參考：`/static/webs/configs/party_colors.json`（存在 `raw/cec_db/`）。
-- 授權：中選會上架到政府資料開放平臺的資料集都標「政府資料開放授權條款－第1版」（例：<https://data.gov.tw/dataset/168990>）。
-  選舉資料庫網站本身的授權頁沒找到，推定同一條款，不清楚需查找。整包資料庫另有下載檔 <https://data.cec.gov.tw/選舉資料庫/votedata.zip>（110 MB，2026-01-26 更新，沒有下載）。
-- 標示：「資料來源：中央選舉委員會」。
+### Central Election Commission, Election and Referendum Database
+- Website: <https://db.cec.gov.tw/>. The data are static JSON files that the site itself reads. The path rule (read from the site's JS):
+  `https://db.cec.gov.tw/static/elections/data/{tickets|profiles}/ELC/{C1|C2}/00/{subject code}/C/00_000_00_000_0000.json`,
+  and for referendums `https://db.cec.gov.tw/static/referendums/data/{tickets|profiles}/N/{subject code}/C/00_000_00_000_0000.json`.
+  C1 = special municipality mayors, C2 = county and city magistrates and mayors (`/static/elections/configs/ELC_subjects.json`); look up subject codes in `/static/elections/list/ELC_C1.json`, `ELC_C2.json` and `/static/referendums/list/N.json`.
+- Subjects used: 111th-year (2022) special municipality mayor elections `05cc7b904c7a30cc7c88d5b10898c98e`, 111th-year county and city magistrate and mayor elections `63615098f5afa8ec53159c4a86fc01d3`,
+  111th-year Chiayi City mayoral re-election `1275d73551f2c0caf202e803b1766057` (2022-12-18), referendum case 21 `67e0b4764145bc1edb0eb02f11b383ff`.
+- Party colour reference: `/static/webs/configs/party_colors.json` (stored in `raw/cec_db/`).
+- Licence: the datasets the Commission has published on the government open data platform are all marked "Open Government Data License, version 1" (example: <https://data.gov.tw/dataset/168990>).
+  The licence page of the election database site itself was not found; the same terms are presumed, unclear and needs checking. The whole database is also available as a download <https://data.cec.gov.tw/選舉資料庫/votedata.zip> (110 MB, updated 2026-01-26, not downloaded).
+- Attribution: "Data source: Central Election Commission" ("資料來源：中央選舉委員會").
 
-### 內政部國土測繪中心 直轄市、縣市界線(TWD97經緯度)
-- 資料集：<https://data.gov.tw/dataset/7442>，提供機關內政部國土測繪中心，版本 1140318（詮釋資料 2025-03-18）。
-- 下載：SHP <https://www.tgos.tw/tgos/VirtualDir/Product/1cd4f4c9-6b01-4cf9-bf6c-23a73aa17d24/直轄市、縣(市)界線1140318.zip>
-  （存在 `raw/nlsc_county_1140318/`，3.7 MB，可重抓，建議不進 repo）。座標 TWD97 經緯度，跟 WGS84 差不到 1 公尺，Leaflet 直接用。
-- 授權：政府資料開放授權條款－第1版（<https://data.gov.tw/license>）。顯名聲明照條款附件寫：
+### Ministry of the Interior, National Land Surveying and Mapping Center: municipality and county/city boundaries (TWD97 longitude and latitude)
+- Dataset: <https://data.gov.tw/dataset/7442>, provided by the National Land Surveying and Mapping Center of the Ministry of the Interior, version 1140318 (metadata 2025-03-18).
+- Download: SHP <https://www.tgos.tw/tgos/VirtualDir/Product/1cd4f4c9-6b01-4cf9-bf6c-23a73aa17d24/直轄市、縣(市)界線1140318.zip>
+  (stored in `raw/nlsc_county_1140318/`, 3.7 MB, can be fetched again, best kept out of the repo). Coordinates are TWD97 longitude and latitude, which differ from WGS84 by less than 1 metre, so Leaflet can use them directly.
+- Licence: Open Government Data License, version 1 (<https://data.gov.tw/license>). The attribution statement follows the annex to the licence:
   > 內政部國土測繪中心 2025 直轄市、縣市界線(TWD97經緯度) 1140318版
   > 此開放資料依政府資料開放授權條款 (Open Government Data License) 進行公眾釋出，使用者於遵守本條款各項規定之前提下，得利用之。
   > 政府資料開放授權條款：https://data.gov.tw/license
-- 東沙、南沙、釣魚臺在裁切範圍（經度 118.0–122.1、緯度 21.8–26.5）外，不畫。
+- Pratas, the Spratlys and the Diaoyutai Islands lie outside the crop range (longitude 118.0–122.1, latitude 21.8–26.5) and are not drawn.
 
-### 中選會公告（公投第 22 案）
-- `raw/cec_referendum22/cec_3ea9497f.pdf`：中選會 115-08-28 中選務字第 1153150284 號公告，取自
-  <https://web.cec.gov.tw/api/file/3ea9497f-7945-49a2-bd4b-375e3d6f1ddf.pdf>。
+### Central Election Commission announcement (referendum case 22)
+- `raw/cec_referendum22/cec_3ea9497f.pdf`: Central Election Commission announcement no. 1153150284 of 115-08-28 (2026-08-28), taken from
+  <https://web.cec.gov.tw/api/file/3ea9497f-7945-49a2-bd4b-375e3d6f1ddf.pdf>.
 
-## 讀資料時要注意
-- 罕用字：中選會把字型裡沒有的字寫成 `@碼位@`，例如宜蘭縣 2022 年的「江@2F97F@淵」。換回字元要先轉碼位再做 NFC 正規化：
-  U+2F97F 是相容表意文字，NFC 後是 U+8070「聰」，顯示成「江聰淵」。
-- 嘉義市 2022-11-26 那場停止選舉（縣市長那份資料裡嘉義市的有效票是 0），結果用 12-18 重行選舉，`vote_date` 有標。
-- 連江縣 2022 年前兩名在中選會資料裡都是「中國國民黨」，資訊欄前兩名可能同色。
-- 中選會的政黨代碼：國民黨 1、民進黨 16、民眾黨 350、無黨籍 999（顯示名稱「無黨籍及未經政黨推薦」）。腳本照這三個代碼分藍、綠、眾，其他一律灰。
-- 2022 結果（中選會資料）：國民黨 14、民進黨 5、民眾黨 1（新竹市）、無黨籍 2（苗栗縣、金門縣）。
-- 公投第 21 案全國同意 4,341,432、不同意 1,511,693，跟環資 2025 年那張圖一致。
+## Notes for reading the data
+- Rare characters: where a character is missing from the font, the Commission writes it as `@code point@`, for example "江@2F97F@淵" for Yilan County in 2022. To turn it back into a character, convert the code point first and then apply NFC normalisation:
+  U+2F97F is a compatibility ideograph, which becomes U+8070 "聰" after NFC, and displays as "江聰淵".
+- The Chiayi City election of 2022-11-26 was halted (in the county and city magistrate and mayor data Chiayi City has 0 valid votes); the result uses the 12-18 re-election, and `vote_date` marks this.
+- In the Commission's data for Lienchiang County in 2022, the top two are both "中國國民黨", so the top two in the info panel may share a colour.
+- The Commission's party codes: KMT 1, DPP 16, TPP 350, independents 999 (display name "無黨籍及未經政黨推薦"). The scripts colour these three codes as blue, green and "眾" (the TPP colour) and all others grey.
+- 2022 results (Commission data): KMT 14, DPP 5, TPP 1 (Hsinchu City), independents 2 (Miaoli County, Kinmen County).
+- Referendum case 21 nationwide: 4,341,432 yes, 1,511,693 no, matching the e-info 2025 map.

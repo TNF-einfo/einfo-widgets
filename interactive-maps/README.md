@@ -1,140 +1,142 @@
-# interactive-maps — 可內嵌互動地圖（任意城市）
+# interactive-maps — embeddable interactive maps (any city)
 
-〈環境資訊中心〉風格的**可內嵌互動地圖**（單一自足 HTML，無圖磚＝無道路、只留行政界線＋水域）。
-在一個實例資料夾裡編「地點＋敘述」，跑一行就產出地圖——界線自動抓、標籤自動排。
+**English** | [繁體中文](README.zh-TW.md)
 
-> **哪一份是交付版**：發稿請用 **`tokyo-map-stable/`**（標籤手動排好、文章 node/243698 就是這一版）。
-> `tokyo-autolayout-test/` 是自動排版的測試，位置與手調版不同，**先不要拿去發稿**
-> （2026-08-25 定案）。
+**Embeddable interactive maps** in the style of the Environmental Information Center (e-info) (a single self-contained HTML file, no map tiles = no roads, only administrative boundaries plus water).
+In an instance folder you write "places plus descriptions", and one command produces the map: boundaries are fetched automatically and labels placed automatically.
 
-## 結構
+> **Which one is the delivery version**: for publishing use **`tokyo-map-stable/`** (labels placed by hand, and article node/243698 is this version).
+> `tokyo-autolayout-test/` is the auto-layout test; its positions differ from the hand-tuned version, and **it should not be used for publishing yet**
+> (decided 2026-08-25).
+
+## Structure
 ```
 interactive-maps/
-  template/               引擎（可重用）
-    gen_map.py            產生器：讀 {instance}/spots.py → 補座標→抓界線→自動排標籤→產地圖＋文章預覽
-    fetch_boundaries.py   任意城市界線抓取（Nominatim 定位 + Overpass 抓行政界 + osm2geojson 組多邊形）
-    article_preview.tpl.html  文章預覽模板（地圖 base64 內嵌、複製鈕本地解碼）
-    build_*.py / verify_map.py / render_labels.py   舊工具（東京界線來源／Python 自我核對）
-  tokyo-map-stable/       ★ 交付版：手調標籤、無法重生（標籤寫在產出的 HTML 上，不在 spots.py）
-  tokyo-autolayout-test/  自動排版測試＝產生器的實例（手調三層界線＋手列地名，設了 BOUNDARIES 故不自動抓）；首頁不列（09-30 收掉）
-    spots.py             ★ 只編這個：TITLE/MARK + CAT 分類 + SPOTS（地點名/敘述，座標可省→自動編碼）
-    boundaries/          自動抓後快取於此（land/subdiv.geojson + places.json + geocode.json）
-    <MAP_FILE> + article-preview.html   ← 產生
-  tuvalu/                 吐瓦魯，富納富提：長型、環礁底圖、用到下面的選用設定
-    coast/                海岸線變化：五個日期的衛星影像配字卡（獨立一頁，不經 gen_map，見該夾 README）
-  assets/                 共用圖檔（環資 logo）
-    wide/                 同一份內容的橫版（整張圖轉 90 度），實例名 `tuvalu/wide`
-  video/                  地圖 → 直式短影音（見母 README 為何不搬去 data-shorts）
+  template/               engine (reusable)
+    gen_map.py            generator: reads {instance}/spots.py → fills in coordinates → fetches boundaries → places labels automatically → produces the map plus the article preview
+    fetch_boundaries.py   boundary fetching for any city (Nominatim for locating + Overpass for administrative boundaries + osm2geojson to assemble polygons)
+    article_preview.tpl.html  article preview template (map embedded as base64, copy button decodes locally)
+    build_*.py / verify_map.py / render_labels.py   old tools (Tokyo boundary sources / Python self-checks)
+  tokyo-map-stable/       ★ delivery version: hand-tuned labels, cannot be regenerated (labels are written into the output HTML, not in spots.py)
+  tokyo-autolayout-test/  auto-layout test = an instance of the generator (hand-tuned three-level boundaries plus a hand-listed set of place names, with BOUNDARIES set so nothing is fetched automatically); not listed on the home page (taken out 09-30)
+    spots.py             ★ edit only this: TITLE/MARK + CAT categories + SPOTS (place names / descriptions; coordinates optional → geocoded automatically)
+    boundaries/          cached here after automatic fetching (land/subdiv.geojson + places.json + geocode.json)
+    <MAP_FILE> + article-preview.html   ← generated
+  tuvalu/                 Tuvalu, Funafuti: tall, atoll base map, uses the optional settings below
+    coast/                coastline change: satellite images of five dates with caption cards (a standalone page, not via gen_map, see that folder's README)
+  assets/                 shared image files (e-info logo)
+    wide/                 the wide version of the same content (the whole map rotated 90 degrees), instance name `tuvalu/wide`
+  video/                  map → vertical short video (see the parent README for why it is not moved to data-shorts)
 ```
 
-## 開一張新城市地圖（給同事／未來 MCP）
-1. 開一個 `<yourcity>/` 資料夾，裡面只放一個 `spots.py`：`TITLE`、`MAP_FILE`、`CAT`、`SPOTS`
-   （每個 spot 給 `zh` 名＋`desc`＋`cat`；`lat`/`lng` 可省略→自動地理編碼，或給 `geo` 當查詢字串）。
-   **不要**設 `BOUNDARIES`（留空才會自動抓那一帶的行政界線）。
-   > 現成的範本：原本有一份 `demo-kaohsiung/`（無 `BOUNDARIES`、自動抓界線，證明任意城市可用），
-   > 2026-08-25 已從這個公開 repo 移除。要照抄的話，它還在 git 歷史裡
-   > （`git log --diff-filter=D -- interactive-maps/demo-kaohsiung`），也在 `gassao1998/einfo-scratch`（私有）的 git 歷史裡，
-   > 那邊的 `tokyo-bousai-map/` 已於 2026-11-07 刪除。
-   > 注意**不要**複製 `tokyo-autolayout-test/` 當範本——那個實例設了 `BOUNDARIES`，不會自動抓界線。
-2. `python template/gen_map.py <yourcity>` → 首次會抓界線（需連網、快取進 boundaries/），之後離線可重跑。
-3. 嵌入碼到 <https://tnf-einfo.github.io/einfo-widgets/> 按「複製嵌入碼」拿（尺寸規則已固定，別自己改）。
-> ⚠ 若某城市所有景點**擠在很小範圍**，手機/平板檔位 popup 可能壓到少數 pin（桌機不受影響）；景點散布全市（如東京）則各檔位皆乾淨。
+## Starting a map for a new city (for colleagues / a future MCP)
+1. Create a `<yourcity>/` folder containing only one `spots.py`: `TITLE`, `MAP_FILE`, `CAT`, `SPOTS`
+   (each spot gives a `zh` name plus `desc` plus `cat`; `lat`/`lng` can be omitted → geocoded automatically, or give `geo` as a query string).
+   **Do not** set `BOUNDARIES` (only when it is left empty are the administrative boundaries of the area fetched automatically).
+   > A ready-made template: there used to be a `demo-kaohsiung/` (no `BOUNDARIES`, boundaries fetched automatically, proving that any city works),
+   > removed from this public repo on 2026-08-25. To copy it, it is still in git history
+   > (`git log --diff-filter=D -- interactive-maps/demo-kaohsiung`), and also in the git history of `gassao1998/einfo-scratch` (private),
+   > where `tokyo-bousai-map/` was deleted on 2026-11-07.
+   > Note: **do not** copy `tokyo-autolayout-test/` as a template; that instance sets `BOUNDARIES` and does not fetch boundaries automatically.
+2. `python template/gen_map.py <yourcity>` → the first run fetches boundaries (needs network, cached into boundaries/), and afterwards it can be rerun offline.
+3. Get the embed code from <https://tnf-einfo.github.io/einfo-widgets/> with "copy embed code" (the size rules are fixed; do not change them yourself).
+> ⚠ If all the sights in a city are **crowded into a very small area**, the popup may cover a few pins at the phone and tablet breakpoints (desktop is unaffected); where the sights are spread across the whole city (like Tokyo), every breakpoint is clean.
 
-### 選用設定（`spots.py` 裡，不設就照東京的預設）
-- `HEIGHT`：固定畫框高度（px），寬度跟文章欄寬走。長型地圖用：手機上照樣這麼高、往下捲著看，不會整張縮小。
-  設了它，嵌入碼外框要改用 `height:<HEIGHT>px`，不用 `aspect-ratio`（見 `tuvalu/README.md`）。
-- `ASPECT`：固定比例，預設 `720/476`。
-- `UNDERLAY`：畫在陸地下面的填色層（`boundaries/` 裡的 geojson），例如環礁的礁盤。
-- `TILES`：`{"url", "attribution", "maxNativeZoom"}`，改用圖磚底圖（例如衛星影像）。選用 `filter`（CSS filter 字串，影像調色）。
-  抓哪一級圖磚由頁面自己算：一個圖磚像素對到 1～2 個螢幕實體像素，視網膜算到 2 倍為止（09-29 起；之前的 `zoomOffset`／`tileSize`／
-  `detectRetina` 固定多抓一兩級，吐瓦魯在視網膜螢幕要載 247 張、改完 70 張）。頁首會先連線到圖磚主機（preconnect）。
-- `IMAGE`：`{"url", "bounds": [[南, 西], [北, 東]], "attribution"}`，改用一張地理對齊的靜態影像當底圖（Web Mercator 投影，
-  照四角拉伸就對得上），一個請求載完。設了它就不用 `TILES`，其餘跟 `TILES` 一樣換成衛星主題。
-  衛星主題下標題框疊在圖例上面、都靠右。
-  設了它就不畫向量陸地、不抓界線、拿掉紙紋，並換成「衛星主題」（CSS 都在 `.frame.tiles` 底下，插畫風地圖不受影響）：
-  配色取自環資颱風短影音（深綠＋黃 `#f0b429`）；能拿掉的框線都拿掉：圖釘只剩 20px 實心圓點＋一層淡陰影，
-  地名白字深色描邊、不用底，說明卡與標題框只靠陰影分邊；正在介紹的點放大、地名變黃；
-  說明卡照片滿版、標題用思源宋體（Google Fonts 用 `text=` 只載用到的字）。圖磚的授權要自己確認（見 `tuvalu/README.md`）。
-  衛星主題另有「放大」（只有觸控，桌機不放大）：雙指捏開最多 4 倍、原地縮放（捏的那一點留在兩指中間）；
-  放大中單指拖就移動畫面，拖不出地圖邊界；放手後停 0.5 秒再彈回，彈回前再捏或拖會接著目前的狀態。
-  彈回時頁面跟著捲（`scrollIntoView`，iframe 裡也捲得動外頁），畫面正中間那塊地圖彈回後還在中間，長型地圖不會跳回最初放大的那一段。
-  放大中小地圖（`INSET`）淡出、不接觸控，彈回後再出現（不然放大的地名會疊在它上面、在它上面也拖不動）。
-  桌機按住放大的做法留在 git 歷史 `8ebbddb`。
-  只用 CSS scale 放大底圖（圖磚、影像），圖釘與地名不放大、只照放大後的位置移動（字才不糊）；不動 Leaflet 的縮放級，彈回後不必重排標籤。
-  衛星主題的判斷一律看 `TILES` 或 `IMAGE`（JS 的 `SAT`），只看 `TILES` 會讓 `IMAGE` 底圖的圖釘錨點跑掉。
-  手機、平板檔也顯示標題（縮小一號），圖例照樣藏；手機說明卡寬五成。
+### Optional settings (in `spots.py`; if unset, the Tokyo defaults apply)
+- `HEIGHT`: a fixed frame height (px), with the width following the article column width. For tall maps: on a phone it is just as tall and readers scroll down to see it, and the whole map does not shrink.
+  When it is set, the embed code's frame must use `height:<HEIGHT>px` and not `aspect-ratio` (see `tuvalu/README.md`).
+- `ASPECT`: a fixed ratio, default `720/476`.
+- `UNDERLAY`: a fill layer drawn under the land (a geojson in `boundaries/`), for example the reef flat of an atoll.
+- `TILES`: `{"url", "attribution", "maxNativeZoom"}`, to use a tile base map (for example satellite imagery). An optional `filter` (a CSS filter string, for colour grading the imagery).
+  The page works out which tile level to fetch: one tile pixel maps to 1 to 2 physical screen pixels, with Retina counted up to 2x (since 09-29; before that `zoomOffset`, `tileSize` and
+  `detectRetina` fixed the fetch at one or two levels higher, and Tuvalu on a Retina screen loaded 247 tiles, now 70). The page head first connects to the tile host (preconnect).
+- `IMAGE`: `{"url", "bounds": [[south, west], [north, east]], "attribution"}`, to use a single geo-aligned static image as the base map (Web Mercator projection,
+  stretching to the four corners lines it up), loaded in one request. When it is set `TILES` is not used, and the rest switches to the satellite theme the same way as `TILES`.
+  In the satellite theme the title box is stacked above the legend, both aligned right.
+  When it is set the vector land is not drawn, boundaries are not fetched, the paper texture is removed, and it switches to the "satellite theme" (the CSS is all under `.frame.tiles`, so illustrated-style maps are unaffected):
+  the colours are taken from the e-info typhoon short video (dark green plus yellow `#f0b429`); every outline that can be removed is removed: pins are only a 20px solid dot plus a light shadow,
+  place names are white text with a dark outline and no backing, and info cards and title boxes are separated only by shadow; the point being introduced is enlarged and its name turns yellow;
+  the info card's photo is full width and the title uses Source Han Serif (Google Fonts with `text=` loads only the characters used). The tile licence must be checked by yourself (see `tuvalu/README.md`).
+  The satellite theme also has "zoom" (touch only; desktop does not zoom): a two-finger pinch up to 4x, zooming in place (the pinched point stays between the two fingers);
+  while zoomed, a one-finger drag moves the view, and cannot drag past the map's edge; after release it waits 0.5 seconds before springing back, and pinching or dragging again before the spring-back continues from the current state.
+  On spring-back the page scrolls along (`scrollIntoView`, which can scroll the outer page even from within an iframe), so the piece of map in the middle of the screen is still in the middle after springing back, and a tall map does not jump back to the section where it was first zoomed.
+  While zoomed, the inset map (`INSET`) fades out and does not take touch, and reappears after the spring-back (otherwise the enlarged place names would overlap it and could not be dragged over it).
+  The desktop press-and-hold zoom is kept in git history `8ebbddb`.
+  Only the base map (tiles, image) is enlarged with CSS scale, while pins and names are not enlarged and only move to follow the enlarged positions (so the text does not blur); Leaflet's zoom level is not touched, so labels need not be rearranged after springing back.
+  Whether the satellite theme applies is always decided by `TILES` or `IMAGE` (`SAT` in JS); looking at `TILES` alone would put the pin anchors of an `IMAGE` base map out of place.
+  Phone and tablet breakpoints also show the title (one size smaller) with the legend still hidden; the phone info card is half the width.
 
-圖釘名稱還有一條規則：名字離別的圖釘比離自己的近時重罰（讀者會看錯是誰的名字），所以會換邊擺。
-spot 加 `"label": "right"／"up"／"left"／"down"` 就固定放那一邊、也不會被藏起來（需要手動指定位置的名字用，例如吐瓦魯的友誼農場）；
-再加 `"label_dy"`（px，負＝往上）可以在那一邊上下微調。
-- `POPUP_SIDE`：`"left"`／`"right"`，說明卡固定在該側中段；不設就自動挑圖釘最少的角落。
-- `POPUP_FLOAT`：`True` 時說明卡可按住拖曳（照片上也行），文章往下捲時跟著停在地圖「看得到的那一段」正中間（拖過就保留偏移）；
-  標題框＋圖例也跟著停在看得到那一段的上緣，但不能拖。手機檔（≤527.98px）的說明卡改貼看得到那一段的下緣，一律不蓋住出處；
-  會蓋到圖釘或名稱就往上挪到不蓋的地方（正在介紹的點重罰），讀者拖過就照他放的位置。
-  輪播時頁面跟著捲到正在介紹的點，09-30 確定不需要、已拿掉（做法在 git 歷史 `7c17240` 的 `followSpot`）。
-  放大彈回時照樣會捲頁面，一律用放在 body 底下的探針 `scrollIntoView`：探針放在 overflow:hidden 的地圖裡，會連地圖容器本身一起捲走。
-  做法是沿地圖高度鋪 108 條看不見的細條、用 IntersectionObserver 看哪幾條在畫面裡，跨網域 iframe 裡也拿得到、不必外頁配合。
-  浮動卡片不當地名的障礙物；標題框＋圖例一律用它們回到頂端時的位置當障礙物，捲到一半重排也不會避錯地方。
-  設 `"top"`：一樣可拖曳、跟著捲，但卡片預設貼看得到那一段的上緣、不置中（橫版把卡片放在上方那條潟湖，置中會蓋到島）。
-- `INSET`：`{"title", "layers": {geojson: 填色}}`，右下角的小地圖（疊在出處上面）。geojson 依序疊畫、跟主圖同一個投影，
-  頁面會框出主圖現在的範圍（主圖比小地圖寬時把視窗放大，框不會被切掉）。
-- `FIT_PAD`：`{"desk": [左, 上, 右, 下], "small": [...]}`，自訂縮放時四邊留白（px；small＝寬度不到 720）。不設就照原本的留白。
-- `CARD = "row"`：衛星主題的說明卡改成照片在左、文字在右，比較矮（橫幅地圖用）。整張卡等比縮成 4/5（外框 352px、平板 49.6%，
-  裡面用 zoom 縮，排版照原本 440px 排；09-30 改）。橫版的平板檔（528～719px）地名維持 14px，不放大到 16px。
-- `LOGO`：標題上方改放 logo 圖（路徑相對地圖檔），不寫 `MARK` 的字；頁面標題照樣用 `MARK`。環資的白色 logo 在 `assets/eic-logo.png`
-  （取自 data-shorts 的 `EIC_logo.png`，縮成 84px 高）。短影音照樣吃這個設定，logo 放大到 58px 高、跟標題一樣靠左。
-- `NORTH`：指北箭頭指的角度（順時針，90＝北朝右），畫在左下角。地圖轉過才需要。
-  轉圖本身不在產生器裡：實例自己把座標與底圖換算成「轉過的經緯度」，做法見 `tuvalu/wide/spots.py`。
-- spot 加 `"offmap": 1`：這個點不參與縮放範圍、不畫在主圖，畫在小地圖上，點了照樣開說明卡。離其他點太遠、框進來會讓其他點擠成一團時用；
-  要搭配 `INSET`，沒設會報錯。
+One more rule for pin names: a name that is closer to another pin than to its own is heavily penalised (the reader would misread whose name it is), so it is placed on the other side.
+Adding `"label": "right"` / `"up"` / `"left"` / `"down"` to a spot fixes it to that side and also keeps it from being hidden (for names that need a manually specified position, for example the Friendship Garden in Tuvalu);
+adding `"label_dy"` (px, negative = up) as well allows a fine adjustment up or down on that side.
+- `POPUP_SIDE`: `"left"` / `"right"`, fixes the info card at the middle of that side; if unset, the corner with the fewest pins is picked automatically.
+- `POPUP_FLOAT`: when `True` the info card can be dragged by pressing and holding (on the photo too), and when the article scrolls down it stays at the exact middle of the "visible section" of the map (once dragged, the offset is kept);
+  the title box plus legend also stay at the top edge of the visible section but cannot be dragged. On the phone breakpoint (≤527.98px) the info card instead sticks to the bottom edge of the visible section, and never covers the attribution;
+  if it would cover a pin or name it moves up to where it does not (the point being introduced heavily penalised), and if the reader has dragged it, it stays where they put it.
+  The page scrolling along to the point being introduced during the carousel was settled on 09-30 as unnecessary and has been removed (how it worked is in git history `7c17240`, `followSpot`).
+  On spring-back after zooming the page still scrolls, always using a probe placed under the body with `scrollIntoView`: a probe placed in the overflow:hidden map scrolls the map container itself away along with it.
+  How it works: 108 invisible thin strips are laid along the map height and an IntersectionObserver checks which are on screen; this can be read even in a cross-domain iframe, without the outer page's cooperation.
+  The floating card is not an obstacle for place names; the title box plus legend always use their position when back at the top as the obstacle, so rearranging halfway through a scroll does not avoid the wrong place.
+  Setting `"top"`: still draggable and following the scroll, but the card defaults to the top edge of the visible section instead of the middle (the wide version puts the card over the upper lagoon strip, and centring it would cover the island).
+- `INSET`: `{"title", "layers": {geojson: fill}}`, the small map at the lower right (stacked above the attribution). The geojson files are drawn in order, in the same projection as the main map,
+  and the page frames the main map's current extent (when the main map is wider than the inset, the window is enlarged so the frame is not cut off).
+- `FIT_PAD`: `{"desk": [left, top, right, bottom], "small": [...]}`, custom padding on the four sides when fitting the zoom (px; small = width under 720). If unset, the original padding is used.
+- `CARD = "row"`: in the satellite theme the info card becomes photo on the left, text on the right, which is lower (for banner maps). The whole card is scaled proportionally to 4/5 (frame 352px, tablet 49.6%,
+  scaled inside with zoom while the layout stays as laid out for 440px; changed 09-30). On the wide version's tablet breakpoint (528 to 719px) place names stay at 14px and are not enlarged to 16px.
+- `LOGO`: put a logo image above the title (path relative to the map file) instead of the `MARK` text; the page title still uses `MARK`. e-info's white logo is at `assets/eic-logo.png`
+  (taken from data-shorts's `EIC_logo.png`, scaled to 84px high). The short video uses this setting too, with the logo enlarged to 58px high and left-aligned like the title.
+- `NORTH`: the angle the north arrow points at (clockwise, 90 = north to the right), drawn at the lower left. Needed only when the map is rotated.
+  The rotation itself is not in the generator: the instance converts the coordinates and base map into "rotated longitude and latitude" itself, as shown in `tuvalu/wide/spots.py`.
+- Adding `"offmap": 1` to a spot: this point does not take part in the zoom extent and is not drawn on the main map but on the inset, and clicking it still opens the info card. Use it when a point is too far from the others and framing it would crowd the others into a clump;
+  it must be paired with `INSET`, and an error is raised if that is not set.
 
-圖釘名稱的排法：出框的代價比壓到別人高，名字優先留在框內（2026-09-29）。候選位置是圖釘的右、上、左、下與右上、左上，
-斜角的名字框角貼近圖釘（離圖釘邊約 10px，跟上下左右差不多），不會飄在半空（2026-09-30）。
-六個位置都會壓到別人超過一成時，等其他名字都排好，再沿 24 個方向由近而遠替它找一塊不壓圖釘、不壓別的名字的空地（`openSpot`），
-放在那裡、平常就顯示；空地離自己的圖釘要比離別的圖釘近，不然會看成別人的名字（找不到這種空地才用最近的空地）。
-連空地都找不到才藏著、只留編號（`.crowd`），輪播或點到那個點、滑鼠移到圖釘上時才出現，疊到的名字先淡掉（`unveil`）；
-觸控裝置不接滑鼠移入，點圖釘本來就會輪到那個點。
-09-30 的經過：先試拉細線接回圖釘（`07c5951`），但地圖上不要線；再改成輪到才出現，農場的名字還是會消失，地名也該拉遠點，
-所以改成現在這樣，平常就顯示在稍遠的空地。
-改了排法要檢查：`node interactive-maps/video/check_labels.mjs <地圖 html> 720:480,672:448`（寬:高，逗號隔開），
-列出每個寬度平常藏著的名字、會看錯（離別的圖釘比離自己近，這項只列出、不算失敗）、壓到別人或出框的名字，並逐一輪到藏著的名字、確認出現時沒被疊到；
-壓、疊、出框才算問題，有就回傳 1（puppeteer 裝在 `video/`，所以放那裡）。
+How pin names are placed: going outside the frame costs more than overlapping others, so names stay inside the frame first (2026-09-29). The candidate positions are right, up, left and down of the pin, plus upper right and upper left;
+for the diagonal ones the name box's corner sits close to the pin (about 10px from the pin's edge, about the same as up, down, left and right), so it does not float in mid-air (2026-09-30).
+When all six positions overlap others by more than 10%, after all the other names are placed it looks along 24 directions, from near to far, for a piece of free space that overlaps no pin and no other name (`openSpot`),
+and puts the name there, shown normally; the free space must be closer to its own pin than to others, otherwise it would read as someone else's name (only when no such free space is found is the nearest free space used).
+Only when even free space cannot be found is the name hidden, leaving only the number (`.crowd`), appearing only during the carousel, when that point is clicked, or when the mouse moves over the pin, with the names it overlaps fading out first (`unveil`);
+touch devices do not take mouse-over, and tapping a pin takes you to that point anyway.
+What happened on 09-30: first, pulling a thin line back to the pin was tried (`07c5951`), but lines are not wanted on the map; then it was changed to appearing only on its turn, but the farm's name still vanished, and the place names should be placed farther out,
+so it was changed to what it is now, shown normally in free space a little farther away.
+After changing the placement, check: `node interactive-maps/video/check_labels.mjs <map html> 720:480,672:448` (width:height, comma-separated),
+which lists, for each width, the names that are normally hidden, the ones that would be misread (closer to another pin than to their own; this item is only listed and does not count as a failure), and the names that overlap others or leave the frame, and takes each hidden name in turn to confirm that it is not overlapped when it appears;
+overlaps, being overlapped and leaving the frame count as problems, and if there are any it returns 1 (puppeteer is installed in `video/`, so it lives there).
 
-## 短影音（`video/make_video.mjs`）
-吃 `gen_map.py` 產的任何地圖，逐幀截圖接 ffmpeg 出直式影片：1080×1920，或 `--height 1305` 的 4:5 版。
-社群安全區上 12%、下 15%（4:5 是 8.5%）、左右 9%。用法見檔頭；範圍小的地圖要自己給 `--zoom`（特寫的縮放，東京 12.2）
-與 `--estab-out`（大遠景在 fit 之外再拉遠多少，預設 0.55）。
-衛星主題（`TILES`／`IMAGE`）的地圖另外照衛星主題的卡片與地名樣式；地名分遠景、特寫兩套排，縮放時在兩套之間滑動（點很密時兩個縮放下的最佳位置不同）。
-offmap 的點影片版也畫上主圖、鏡頭直接飛過去，所以底圖要鋪得到它：`--image <webp>` 換掉地圖的 `IMAGE`，範圍讀同名 `.json`。
-兩點距離（用兩端縮放的中間值量）超過 2000px 的一段中途會先拉遠再推近、說明卡先收起，任何地圖都一樣（東京每段都不到）。
-實例見 `tuvalu/README.md` 的「短影音」。
+## Short video (`video/make_video.mjs`)
+Takes any map produced by `gen_map.py`, captures frame by frame and feeds ffmpeg to make a vertical video: 1080×1920, or the 4:5 version with `--height 1305`.
+The social-media safe zone is 12% top, 15% bottom (8.5% for 4:5) and 9% left and right. See the file header for usage; for a map with a small extent you give `--zoom` yourself (the close-up zoom, 12.2 for Tokyo)
+and `--estab-out` (how much farther the wide establishing shot pulls out beyond the fit, default 0.55).
+Maps with the satellite theme (`TILES` / `IMAGE`) additionally follow the satellite theme's card and place-name style; place names are laid out in two sets, wide shot and close-up, sliding between the two sets while zooming (when points are dense the best positions at the two zooms differ).
+For offmap points the video version also draws them on the main map and the camera flies straight to them, so the base map has to reach them: `--image <webp>` replaces the map's `IMAGE`, and the extent is read from the `.json` of the same name.
+A leg between two points more than 2000px apart (measured at the midpoint of the two end zooms) first pulls out and then pushes in midway, with the info card put away first, for any map (no leg in Tokyo reaches it).
+For an example see "Short video" in `tuvalu/README.md`.
 
-海岸線變化那頁不是 `gen_map` 產的，另用 `video/make_coast_video.mjs`：五個階段之間接上沒有雲的縮時圖、字卡到點就換、鏡頭固定，安全區相同，說明見 `tuvalu/coast/README.md`「影片版」。
+The coastline-change page is not produced by `gen_map`, and uses `video/make_coast_video.mjs` instead: cloud-free time-lapse frames are inserted between the five stages, the card changes when its time comes, and the camera is fixed, with the same safe zone; see `tuvalu/coast/README.md`, section "Video version".
 
-## 重產（自動排版測試版）
+## Regenerating (the auto-layout test version)
 ```
-python template/gen_map.py tokyo-autolayout-test    # 讀該夾 spots.py → 重產它的 tokyo-bousai-map.html
+python template/gen_map.py tokyo-autolayout-test    # reads that folder's spots.py → regenerates its tokyo-bousai-map.html
 ```
-`tokyo-map-stable/` **不能**用這個方式重產（標籤是手排在產出檔上的）。
+`tokyo-map-stable/` **cannot** be regenerated this way (the labels are hand-placed on the output file).
 
-## 內嵌（交付＝不上傳檔案）
-開 `article-preview.html`（或審核 app `/tokyo-map/article`）→ 按「📋 複製完整嵌入碼」→ 貼進 e-info 文章 HTML。
-按鈕會把整張地圖轉成自足的 `<iframe srcdoc>`（樣式隔離、不需 hosting）。
+## Embedding (delivery = no file upload)
+Open `article-preview.html` (or the review app `/tokyo-map/article`) → press "📋 Copy full embed code" → paste it into the e-info article HTML.
+The button turns the whole map into a self-contained `<iframe srcdoc>` (styles isolated, no hosting needed).
 
-## 技術棧
-Leaflet + 內嵌 GeoJSON。斷點對齊 e-info 三檔嵌入寬度（桌機 720／平板 528／手機 352.8，吃 iframe 自身寬度）；
-輪播說明卡＋圖釘脈動高亮；起始 720×476、圓角無框、瓦紙(washi)固定配色。
-東京實例界線來源：都縣界 dataofjapan/land、東京 23 區＋鄰縣市町村 smartnews-smri/japan-topography。
-**不要改用 MapLibre**（曾試、實機開啟時渲染異常）。
+## Tech stack
+Leaflet + inline GeoJSON. Breakpoints are aligned to e-info's three embed widths (desktop 720 / tablet 528 / phone 352.8, using the iframe's own width);
+a rotating info card plus pulsing highlight on pins; starts at 720×476, rounded corners with no border, washi paper in fixed colours.
+Tokyo instance boundary sources: prefecture boundaries from dataofjapan/land, the 23 wards of Tokyo plus neighbouring cities, towns and villages from smartnews-smri/japan-topography.
+**Do not switch to MapLibre** (it was tried, and rendering was abnormal when opened on real devices).
 
-## 供出路由（本機審核 app，`scripts/review_app.py`）
-`/tokyo-map`（看）、`/tokyo-map/download`（下載地圖檔）、`/tokyo-map/article`（三檔位示意＋複製鈕）。
+## Serving routes (local review app, `scripts/review_app.py`)
+`/tokyo-map` (view), `/tokyo-map/download` (download the map file), `/tokyo-map/article` (three-breakpoint preview plus copy button).
 
-## 模板化路線
-- **Stage 1（完成）**：拆成 `template/` + 實例夾，把地點/敘述抽到 `spots.py`；東京輸出與手調版一致。
-- **Stage 2（完成）**：任意城市 → 由 SPOTS 座標範圍自動抓行政界線（Nominatim + Overpass + osm2geojson），
-  快取進實例；缺座標的 spot 自動地理編碼。demo-kaohsiung 證明可用（桌機 0 重疊、海岸線自動）。
-- **Stage 3（完成）**：標籤**自動避讓**——量測法（`getBoundingClientRect`）碰撞引擎，圖釘名候選右中→上下→換邊、
-  全清優先否則挑重疊最小；popup 自動選圖釘最少的角落；避開 pin圖示＋popup＋彼此。無手動移標籤。
-- 依賴：`pip install osm2geojson`（抓界線用）。驗證器：puppeteer-core headless（見開發筆記）。
-- **未做**：包成 MCP（同事輸入地點+敘述即生成）——待另行；目前功能完好、命令列可用。
+## Templating roadmap
+- **Stage 1 (done)**: split into `template/` + instance folders, with places and descriptions pulled out into `spots.py`; the Tokyo output matches the hand-tuned version.
+- **Stage 2 (done)**: any city → administrative boundaries fetched automatically from the extent of the SPOTS coordinates (Nominatim + Overpass + osm2geojson),
+  cached into the instance; spots missing coordinates are geocoded automatically. demo-kaohsiung proved it works (0 overlaps on desktop, coastline automatic).
+- **Stage 3 (done)**: **automatic label avoidance**: a collision engine using measurement (`getBoundingClientRect`); candidates for a pin name go right-middle → up/down → switch sides,
+  taking a fully clear one first and otherwise the one with the least overlap; the popup automatically picks the corner with the fewest pins; it avoids pin icons + the popup + each other. Labels are never moved by hand.
+- Dependency: `pip install osm2geojson` (for fetching boundaries). Validator: puppeteer-core headless (see the development notes).
+- **Not done**: packaging as an MCP (colleagues enter places plus descriptions and a map is generated), deferred to another time; the features work well and the command line is usable.
