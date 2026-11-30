@@ -260,6 +260,7 @@ def main():
         "DATA": json.dumps(data, ensure_ascii=False, separators=(",", ":")),
     }.items():
         page = page.replace("{{" + k + "}}", v)
+    page = page.replace("臺", "台")   # 環資用「台」（11-30）：中選會的縣市名寫「臺」，跟選舉地圖一樣出頁面前換掉
     page = page.replace("{{FONT_TEXT}}", quote(font_text(page), safe=""))
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(page, encoding="utf-8")

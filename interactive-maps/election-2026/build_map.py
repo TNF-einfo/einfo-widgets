@@ -142,7 +142,7 @@ def load_results(path, party_table, codes, errors):
         if status in ("called", "final") and winners and not bad:
             group = GROUP.get(winners[0]["party_code"], "oth")
         elif status == "counting" and not bad and len(cands) >= 2 and cands[0]["votes"] > cands[1]["votes"]:
-            # 開票中照目前領先的政黨上色，跟當選同色、算進圖例「各陣營領先狀況」的數字（11-28 定）；卡片照樣寫開票中、沒有當選章
+            # 開票中照目前領先的政黨上色，跟當選同色、算進圖例小標題下的縣市數（11-28 定）；卡片照樣寫開票中、沒有當選章
             group = GROUP.get(cands[0].get("party_code"), "oth")
         out[code] = {
             "code": code, "name": c["name"], "six": code in SIX, "status": "error" if bad else status, "group": group,
@@ -355,8 +355,9 @@ def main():
         st = {c["status"] for c in res.values() if c["group"] == "pend"}
         legend.append(("pend", "、".join(dict.fromkeys(n for s, n in (("pending", "未開票"), ("counting", "開票中"), ("error", "開票中"), ("final", "尚無當選人"), ("postponed", "延後")) if s in st))))
     n = Counter(groups)   # 首頁版的圖例在名稱後寫縣市數（22 縣市，含金門、連江）
-    # 首頁版圖例的「各陣營領先狀況」：寬框是最上面的小標題，手機框由 CSS 排到右下角（11-27 主編定稿：數字照舊只算已當選）
-    legend_of = lambda home: ('<li class="lgh">各陣營領先狀況</li>' if home else "") + \
+    # 首頁版圖例的小標題：寬框是最上面一行，手機框由 CSS 排到右下角（11-27 主編定稿：數字照舊只算已當選）。
+    # 開票夜寫「各陣營領先狀況」，11-30 全部開完後改成「各陣營執政縣市數量」
+    legend_of = lambda home: ('<li class="lgh">各陣營執政縣市數量</li>' if home else "") + \
         "".join(f'<li><i class="sw g-{g}"></i>{name}' + (f'<b class="n">{n[g]}</b>' if home else "") + "</li>" for g, name in legend)
     table = "".join(f"<tr><th scope=\"row\">{c['name']}</th><td>{summary(c)}</td></tr>" for c in (res[k] for k in order))
     src = src_date   # 11-27：出處、縣市界、製圖與免責聲明改寫在文章嵌入區塊的說明欄，圖裡只留開票狀態與資料時間
@@ -392,6 +393,9 @@ def main():
         page = page.replace("</head>", '<meta name="robots" content="noindex,nofollow"></head>', 1).replace("<body>", (
             '<body><div style="position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:99;background:#c0392b;color:#fff;'
             'font:700 13px/1.2 \'Noto Sans TC\',sans-serif;padding:5px 12px;border-radius:0 0 6px 6px;pointer-events:none">測試資料，非真實結果</div>'), 1)
+    # 環資用「台」（11-30）：中選會的縣市名、黨名寫「臺」，出頁面前整頁換掉，字型子集跟著收「台」
+    # shortcut: 整頁換字，候選人本名有「臺」也會被換；2026 的候選人沒有，真的遇到再改成只換縣市名與黨名
+    page, extra = page.replace("臺", "台"), extra.replace("臺", "台")
     page = page.replace("{{FONT_TEXT}}", quote(font_text(page + extra), safe=""))
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(page, encoding="utf-8")
@@ -400,7 +404,7 @@ def main():
                 "aria": {k: aria(c) for k, c in res.items()}, "legend": legend_of(False), "legend_home": legend_of(True),
                 "legend_article": legend_of(False),
                 "src": src, "table": table}
-        Path(a.live_json).write_text(json.dumps(live, ensure_ascii=False, separators=(",", ":"), allow_nan=False), encoding="utf-8")
+        Path(a.live_json).write_text(json.dumps(live, ensure_ascii=False, separators=(",", ":"), allow_nan=False).replace("臺", "台"), encoding="utf-8")
         print(f"wrote {Path(a.live_json).resolve()}（seq {data['seq']}）")
     for k in order:
         print(f"{k} {res[k]['name']} {res[k]['group']}")
