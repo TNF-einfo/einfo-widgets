@@ -11,6 +11,6 @@ interactive-maps/election-2026/data/raw/nlsc_county_1140318/*.zip
 interactive-maps/election-2026/preview/
 # Internal working notes (status, todos, change log, specs, process notes) stay on disk, out of the public repo
 HANDOFF.md
-CHANGELOG.md
+WORKLOG.md
 SPEC.md
 NOTES.md
